@@ -21,28 +21,82 @@ const tabs = QUOTE_TABS.map((slug) => {
 });
 
 const steps = [
-  { icon: 'upload', title: 'Upload and choose', text: 'Pick a service, drop your CAD or Gerber files and answer the few questions that decide the process.' },
-  { icon: 'receipt', title: 'See your price', text: 'Instant prices for 3D printing, laser cutting and PCBs. Everything else gets an engineer’s quotation within 24 hours.' },
-  { icon: 'check', title: 'Approve and pay', text: 'Approve the quotation online, then pay online, by bank transfer or against a purchase order. Nothing starts before you approve.' },
-  { icon: 'truck', title: 'Track to your door', text: 'Follow each job through production, first-sample approval, inspection and shipping, with photos and documents.' },
+  {
+    icon: 'upload',
+    title: 'Upload and choose',
+    text: 'Pick a service, drop your CAD or Gerber files and answer the few questions that decide the process.',
+  },
+  {
+    icon: 'receipt',
+    title: 'See your price',
+    text: 'Instant prices for 3D printing, laser cutting and PCBs. Everything else gets an engineer’s quotation within 24 hours.',
+  },
+  {
+    icon: 'check',
+    title: 'Approve and pay',
+    text: 'Approve the quotation online, then pay online, by bank transfer or against a purchase order. Nothing starts before you approve.',
+  },
+  {
+    icon: 'truck',
+    title: 'Track to your door',
+    text: 'Follow each job through production, first-sample approval, inspection and shipping, with photos and documents.',
+  },
 ];
 
 const portal = [
-  { icon: 'layers', title: 'Every job on one track', text: 'Brief, engineer review, quotation, order, production, quality check and delivery, with whose move it is.' },
-  { icon: 'receipt', title: 'Quotes, invoices, documents', text: 'Quotation PDFs, proforma and invoices, inspection reports and certificates on each order.' },
-  { icon: 'camera', title: 'Production you can see', text: 'Stage updates with photos and video, and first samples you approve before the full run.' },
-  { icon: 'shield', title: 'Mold passports', text: 'Every mold and die you own, with its photos, steel, cavities, shot count and history.' },
-  { icon: 'truck', title: 'Shipments and tracking', text: 'Carrier, tracking number and link for every shipment, and your delivery and import details in one place.' },
+  {
+    icon: 'layers',
+    title: 'Every job on one track',
+    text: 'Brief, engineer review, quotation, order, production, quality check and delivery, with whose move it is.',
+  },
+  {
+    icon: 'receipt',
+    title: 'Quotes, invoices, documents',
+    text: 'Quotation PDFs, proforma and invoices, inspection reports and certificates on each order.',
+  },
+  {
+    icon: 'camera',
+    title: 'Production you can see',
+    text: 'Stage updates with photos and video, and first samples you approve before the full run.',
+  },
+  {
+    icon: 'shield',
+    title: 'Mold passports',
+    text: 'Every mold and die you own, with its photos, steel, cavities, shot count and history.',
+  },
+  {
+    icon: 'truck',
+    title: 'Shipments and tracking',
+    text: 'Carrier, tracking number and link for every shipment, and your delivery and import details in one place.',
+  },
   { icon: 'repeat', title: 'Reorder in a click', text: 'Agreed repeat prices for parts you order again. Type a quantity and order.' },
 ];
 
 const faq = [
-  { q: 'Do I need an account to see a price?', a: 'No. Upload your files and see an instant price or a PCB estimate without an account. You create a free account when you send the request, so you can approve, pay and follow the order.' },
-  { q: 'Which services have instant prices?', a: '3D printing, laser cutting and PCB fabrication are priced from your file. CNC machining, sheet metal, molding, casting, assembly and packaging are priced by an engineer, and we respond to every enquiry within 24 hours.' },
-  { q: 'Is there a minimum order?', a: 'No. Order one part or thousands. Each process has a quantity where it gives the best price per part, and our engineers suggest the right process for your volume.' },
-  { q: 'Are my files safe?', a: 'Files are stored privately and seen only by the engineers on your job. Ask for an NDA on any request and we send one before your files are opened.' },
-  { q: 'Who owns the molds?', a: 'You do, from day one. Each mold and die has a passport in your account with its photos, details, shot count and history.' },
-  { q: 'Where do you ship?', a: `We have delivered to ${FACTS.countries} countries, by express air and by sea container. Shipping is quoted for your address before you pay.` },
+  {
+    q: 'Do I need an account to see a price?',
+    a: 'No. Upload your files and see an instant price or a PCB estimate without an account. You create a free account when you send the request, so you can approve, pay and follow the order.',
+  },
+  {
+    q: 'Which services have instant prices?',
+    a: '3D printing, laser cutting and PCB fabrication are priced from your file. CNC machining, sheet metal, molding, casting, assembly and packaging are priced by an engineer, and we respond to every enquiry within 24 hours.',
+  },
+  {
+    q: 'Is there a minimum order?',
+    a: 'No. Order one part or thousands. Each process has a quantity where it gives the best price per part, and our engineers suggest the right process for your volume.',
+  },
+  {
+    q: 'Are my files safe?',
+    a: 'Files are stored privately and seen only by the engineers on your job. Ask for an NDA on any request and we send one before your files are opened.',
+  },
+  {
+    q: 'Who owns the molds?',
+    a: 'You do, from day one. Each mold and die has a passport in your account with its photos, details, shot count and history.',
+  },
+  {
+    q: 'Where do you ship?',
+    a: `We have delivered to ${FACTS.countries} countries, by express air and by sea container. Shipping is quoted for your address before you pay.`,
+  },
 ];
 ---
 
@@ -51,9 +105,7 @@ const faq = [
   description="Order custom parts online: CNC machining, 3D printing, sheet metal, injection molding, die casting, PCB fabrication and assembly. Instant prices or an engineer's quote within 24 hours."
 >
   <!-- Hero with the quote bar -->
-  <section
-    class="relative overflow-hidden bg-brand-black bg-[radial-gradient(55%_60%_at_85%_0%,color-mix(in_srgb,var(--red)_28%,transparent),transparent),linear-gradient(color-mix(in_srgb,white_4%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,white_4%,transparent)_1px,transparent_1px)] bg-[size:auto,36px_36px,36px_36px]"
-  >
+  <section class="relative overflow-hidden bg-brand-black bg-[radial-gradient(55%_60%_at_85%_0%,color-mix(in_srgb,var(--red)_28%,transparent),transparent),linear-gradient(color-mix(in_srgb,white_4%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,white_4%,transparent)_1px,transparent_1px)] bg-[size:auto,36px_36px,36px_36px]">
     <div class="mx-auto max-w-[1240px] px-4 pb-14 pt-10 sm:px-6 md:pb-16 md:pt-12">
       <div class="max-w-3xl">
         <Label>Custom manufacturing online</Label>
@@ -71,21 +123,19 @@ const faq = [
       </div>
 
       <ul class="mt-6 grid gap-3 font-inter text-[13px] text-white/75 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          [
-            ['receipt', 'Instant prices for 3D printing, laser cutting and PCBs'],
-            ['clock', 'An engineer replies within 24 hours'],
-            ['lock', 'Private files, NDA on request'],
-            ['globe', `Delivered to ${FACTS.countries} countries`],
-          ].map(([icon, text]) => (
-            <li class="flex items-center gap-2.5">
-              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-brand-red">
-                <Glyph name={icon!} class="h-4 w-4" stroke={1.8} />
-              </span>
-              {text}
-            </li>
-          ))
-        }
+        {[
+          ['receipt', 'Instant prices for 3D printing, laser cutting and PCBs'],
+          ['clock', 'An engineer replies within 24 hours'],
+          ['lock', 'Private files, NDA on request'],
+          ['globe', `Delivered to ${FACTS.countries} countries`],
+        ].map(([icon, text]) => (
+          <li class="flex items-center gap-2.5">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-brand-red">
+              <Glyph name={icon!} class="h-4 w-4" stroke={1.8} />
+            </span>
+            {text}
+          </li>
+        ))}
       </ul>
     </div>
   </section>
@@ -98,20 +148,21 @@ const faq = [
         Four steps from file to delivered parts
       </h2>
       <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          steps.map((s, i) => (
-            <li class="relative rounded-2xl border border-brand-border p-6">
-              <span class="font-poppins text-[13px] font-extrabold text-brand-red">{String(i + 1).padStart(2, '0')}</span>
-              <span class="mt-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
-                <Glyph name={s.icon} class="h-[22px] w-[22px]" />
-              </span>
-              <h3 class="mt-4 font-poppins text-[17px] font-bold text-brand-black">{s.title}</h3>
-              <p class="mt-2 font-inter text-[14px] leading-relaxed text-brand-muted">{s.text}</p>
-            </li>
-          ))
-        }
+        {steps.map((s, i) => (
+          <li class="relative rounded-2xl border border-brand-border p-6">
+            <span class="font-poppins text-[13px] font-extrabold text-brand-red">{String(i + 1).padStart(2, '0')}</span>
+            <span class="mt-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
+              <Glyph name={s.icon} class="h-[22px] w-[22px]" />
+            </span>
+            <h3 class="mt-4 font-poppins text-[17px] font-bold text-brand-black">{s.title}</h3>
+            <p class="mt-2 font-inter text-[14px] leading-relaxed text-brand-muted">{s.text}</p>
+          </li>
+        ))}
       </ol>
-      <a href="/how-it-works/" class="mt-6 inline-flex items-center gap-1.5 font-poppins text-[14px] font-bold text-brand-red hover:underline">
+      <a
+        href="/how-it-works/"
+        class="mt-6 inline-flex items-center gap-1.5 font-poppins text-[14px] font-bold text-brand-red hover:underline"
+      >
         See the whole journey <Glyph name="arrow" class="h-4 w-4" stroke={2} />
       </a>
     </div>
@@ -127,58 +178,58 @@ const faq = [
             Prototypes to production, under one order
           </h2>
         </div>
-        <a href="/services/" class="font-poppins text-[14px] font-bold text-brand-red hover:underline">All services</a>
+        <a href="/services/" class="font-poppins text-[14px] font-bold text-brand-red hover:underline">
+          All services
+        </a>
       </div>
 
-      {
-        FAMILIES.map((f) => (
-          <div class="mt-10">
-            <h3 class="font-inter text-[12px] font-bold uppercase tracking-[0.12em] text-brand-muted">{f.name}</h3>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {SERVICES.filter((s) => s.family === f.key).map((s) => (
-                <a
-                  href={`/${s.slug}/`}
-                  class="group flex flex-col overflow-hidden rounded-2xl border border-brand-border bg-white transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(17,17,17,0.4)]"
-                >
-                  <div class="relative aspect-[16/10] overflow-hidden bg-brand-surface-2">
-                    {s.hero ? (
-                      <img
-                        src={s.hero.src}
-                        alt={s.hero.alt}
-                        loading="lazy"
-                        decoding="async"
-                        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div class="flex h-full w-full items-center justify-center bg-brand-red-light text-brand-red">
-                        <Glyph name={s.slug} class="h-16 w-16" stroke={1.2} />
-                      </div>
-                    )}
-                    <span
-                      class:list={[
-                        'absolute left-3 top-3 rounded-full px-2.5 py-1 font-inter text-[10.5px] font-bold uppercase tracking-[0.08em]',
-                        s.quoting === 'instant' ? 'bg-brand-red text-white' : 'bg-white/95 text-brand-black',
-                      ]}
-                    >
-                      {s.quoting === 'instant' ? 'Instant price' : 'Engineer quote'}
-                    </span>
-                  </div>
-                  <div class="flex flex-1 flex-col p-5">
-                    <div class="flex items-center gap-2.5">
-                      <Glyph name={s.slug} class="h-5 w-5 text-brand-red" />
-                      <h4 class="font-poppins text-[16px] font-bold text-brand-black">{s.short}</h4>
+      {FAMILIES.map((f) => (
+        <div class="mt-10">
+          <h3 class="font-inter text-[12px] font-bold uppercase tracking-[0.12em] text-brand-muted">{f.name}</h3>
+          <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {SERVICES.filter((s) => s.family === f.key).map((s) => (
+              <a
+                href={`/${s.slug}/`}
+                class="group flex flex-col overflow-hidden rounded-2xl border border-brand-border bg-white transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(17,17,17,0.4)]"
+              >
+                <div class="relative aspect-[16/10] overflow-hidden bg-brand-surface-2">
+                  {s.hero ? (
+                    <img
+                      src={s.hero.src}
+                      alt={s.hero.alt}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div class="flex h-full w-full items-center justify-center bg-brand-red-light text-brand-red">
+                      <Glyph name={s.slug} class="h-16 w-16" stroke={1.2} />
                     </div>
-                    <p class="mt-2 flex-1 font-inter text-[13.5px] leading-relaxed text-brand-muted">{s.tagline}</p>
-                    <span class="mt-4 inline-flex items-center gap-1 font-poppins text-[13px] font-bold text-brand-black group-hover:text-brand-red">
-                      Materials and quote <Glyph name="arrow" class="h-3.5 w-3.5" stroke={2} />
-                    </span>
+                  )}
+                  <span
+                    class:list={[
+                      'absolute left-2 top-2 rounded-full px-2 py-0.5 font-inter text-[9.5px] font-bold uppercase tracking-[0.08em] sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10.5px]',
+                      s.quoting === 'instant' ? 'bg-brand-red text-white' : 'bg-white/95 text-brand-black',
+                    ]}
+                  >
+                    {s.quoting === 'instant' ? 'Instant price' : 'Engineer quote'}
+                  </span>
+                </div>
+                <div class="flex flex-1 flex-col p-3.5 sm:p-5">
+                  <div class="flex items-center gap-2 sm:gap-2.5">
+                    <Glyph name={s.slug} class="hidden h-5 w-5 shrink-0 text-brand-red sm:block" />
+                    <h4 class="font-poppins text-[14px] font-bold leading-tight text-brand-black sm:text-[16px]">{s.short}</h4>
                   </div>
-                </a>
-              ))}
-            </div>
+                  <p class="mt-2 hidden flex-1 font-inter text-[13.5px] leading-relaxed text-brand-muted sm:block">{s.tagline}</p>
+                  <span class="mt-4 hidden items-center gap-1 font-poppins text-[13px] font-bold text-brand-black group-hover:text-brand-red">
+                    Materials and quote <Glyph name="arrow" class="h-3.5 w-3.5" stroke={2} />
+                  </span>
+                </div>
+              </a>
+            ))}
           </div>
-        ))
-      }
+        </div>
+      ))}
     </div>
   </section>
 
@@ -191,27 +242,35 @@ const faq = [
           Every order, quote and mold in one place
         </h2>
         <p class="mt-4 font-inter text-[16px] leading-relaxed text-brand-body">
-          Your account shows what is waiting for you first, and what our team is working on. The engineer who reviews your design follows your
-          parts through to delivery, and you can see each step.
+          Your account shows what is waiting for you first, and what our team is working on. The engineer who reviews your design follows
+          your parts through to delivery, and you can see each step.
         </p>
         <ul class="mt-8 grid gap-5 sm:grid-cols-2">
-          {
-            portal.map((p) => (
-              <li class="flex gap-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-black text-white">
-                  <Glyph name={p.icon} class="h-[18px] w-[18px]" />
-                </span>
-                <span>
-                  <span class="block font-poppins text-[14px] font-bold text-brand-black">{p.title}</span>
-                  <span class="mt-0.5 block font-inter text-[13px] leading-relaxed text-brand-muted">{p.text}</span>
-                </span>
-              </li>
-            ))
-          }
+          {portal.map((p) => (
+            <li class="flex gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-black text-white">
+                <Glyph name={p.icon} class="h-[18px] w-[18px]" />
+              </span>
+              <span>
+                <span class="block font-poppins text-[14px] font-bold text-brand-black">{p.title}</span>
+                <span class="mt-0.5 block font-inter text-[13px] leading-relaxed text-brand-muted">{p.text}</span>
+              </span>
+            </li>
+          ))}
         </ul>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/register/" class="inline-flex items-center rounded-md bg-brand-black px-5 py-3 font-poppins text-[14px] font-bold text-white hover:bg-brand-dark-hover">Create a free account</a>
-          <a href="/login/" class="inline-flex items-center rounded-md border border-brand-border px-5 py-3 font-poppins text-[14px] font-bold text-brand-black hover:border-brand-black">Sign in</a>
+          <a
+            href="/register/"
+            class="inline-flex items-center rounded-md bg-brand-black px-5 py-3 font-poppins text-[14px] font-bold text-white hover:bg-brand-dark-hover"
+          >
+            Create a free account
+          </a>
+          <a
+            href="/login/"
+            class="inline-flex items-center rounded-md border border-brand-border px-5 py-3 font-poppins text-[14px] font-bold text-brand-black hover:border-brand-black"
+          >
+            Sign in
+          </a>
         </div>
       </div>
 
@@ -229,39 +288,43 @@ const faq = [
             <div class="relative flex justify-between">
               <span class="absolute inset-x-2 top-[6px] h-[2px] bg-brand-border"></span>
               <span class="absolute left-2 top-[6px] h-[2px] w-[66%] bg-brand-red"></span>
-              {
-                TRACK_STOPS.map((s, i) => (
-                  <span class="relative flex w-0 flex-col items-center">
-                    <span
-                      class:list={[
-                        'h-[14px] w-[14px] rounded-full border-2',
-                        i < 4 ? 'border-brand-red bg-brand-red' : i === 4 ? 'border-brand-red bg-white ring-4 ring-brand-red-light' : 'border-brand-border bg-white',
-                      ]}
-                    />
-                    <span class="mt-2 hidden w-16 text-center font-inter text-[10px] leading-tight text-brand-muted sm:block">{TRACK_LABEL[s]}</span>
+              {TRACK_STOPS.map((s, i) => (
+                <span class="relative flex w-0 flex-col items-center">
+                  <span
+                    class:list={[
+                      'h-[14px] w-[14px] rounded-full border-2',
+                      i < 4
+                        ? 'border-brand-red bg-brand-red'
+                        : i === 4
+                          ? 'border-brand-red bg-white ring-4 ring-brand-red-light'
+                          : 'border-brand-border bg-white',
+                    ]}
+                  />
+                  <span class="mt-2 hidden w-16 text-center font-inter text-[10px] leading-tight text-brand-muted sm:block">
+                    {TRACK_LABEL[s]}
                   </span>
-                ))
-              }
+                </span>
+              ))}
             </div>
           </div>
           <div class="mt-6 rounded-xl border border-brand-red/30 bg-brand-red-light/50 p-4">
             <p class="font-poppins text-[14px] font-bold text-brand-black">First sample is ready for you to approve</p>
             <p class="mt-1 font-inter text-[13px] text-brand-muted">Video and photos of the first parts from the mold.</p>
-            <span class="mt-3 inline-flex rounded-md bg-brand-red px-3.5 py-2 font-poppins text-[12px] font-bold text-white">See the sample</span>
+            <span class="mt-3 inline-flex rounded-md bg-brand-red px-3.5 py-2 font-poppins text-[12px] font-bold text-white">
+              See the sample
+            </span>
           </div>
           <div class="mt-4 grid grid-cols-3 gap-3">
-            {
-              [
-                ['Mold passport', 'shield'],
-                ['Shipments', 'truck'],
-                ['Documents', 'doc'],
-              ].map(([t, icon]) => (
-                <div class="rounded-xl border border-brand-border p-3">
-                  <Glyph name={icon!} class="h-4 w-4 text-brand-red" />
-                  <p class="mt-2 font-inter text-[12px] font-semibold text-brand-black">{t}</p>
-                </div>
-              ))
-            }
+            {[
+              ['Mold passport', 'shield'],
+              ['Shipments', 'truck'],
+              ['Documents', 'doc'],
+            ].map(([t, icon]) => (
+              <div class="rounded-xl border border-brand-border p-3">
+                <Glyph name={icon!} class="h-4 w-4 text-brand-red" />
+                <p class="mt-2 font-inter text-[12px] font-semibold text-brand-black">{t}</p>
+              </div>
+            ))}
           </div>
         </div>
         <p class="mt-3 text-center font-inter text-[11px] text-brand-hint">Illustration of a job page in your account</p>
@@ -281,23 +344,26 @@ const faq = [
       />
       <div>
         <Label dark>Tooling you own</Label>
-        <h2 class="mt-3 font-poppins text-[30px] font-extrabold leading-tight tracking-[-1px] md:text-[34px]">Your molds, with a passport</h2>
+        <h2 class="mt-3 font-poppins text-[30px] font-extrabold leading-tight tracking-[-1px] md:text-[34px]">
+          Your molds, with a passport
+        </h2>
         <p class="mt-4 font-inter text-[16px] leading-relaxed text-white/70">
-          Molds and die-casting dies are designed with your part, built for your volume and yours from day one. Each one has a passport in your
-          account: photos, steel, cavities, trials, sample approval, production runs with the shot count, maintenance and moves. Ask to move a
-          tool whenever you need to.
+          Molds and die-casting dies are designed with your part, built for your volume and yours from day one. Each one has a passport in
+          your account: photos, steel, cavities, trials, sample approval, production runs with the shot count, maintenance and moves. Ask to
+          move a tool whenever you need to.
         </p>
         <div class="mt-8 grid grid-cols-2 gap-4">
-          {
-            FACTS.projects.map((p) => (
-              <div class="rounded-xl border border-white/10 p-4">
-                <p class="font-poppins text-[26px] font-extrabold text-white">{p.value}</p>
-                <p class="mt-1 font-inter text-[12.5px] leading-snug text-white/60">{p.label}</p>
-              </div>
-            ))
-          }
+          {FACTS.projects.map((p) => (
+            <div class="rounded-xl border border-white/10 p-4">
+              <p class="font-poppins text-[26px] font-extrabold text-white">{p.value}</p>
+              <p class="mt-1 font-inter text-[12.5px] leading-snug text-white/60">{p.label}</p>
+            </div>
+          ))}
         </div>
-        <a href="/injection-molding/" class="mt-8 inline-flex items-center gap-1.5 font-poppins text-[14px] font-bold text-brand-red hover:underline">
+        <a
+          href="/injection-molding/"
+          class="mt-8 inline-flex items-center gap-1.5 font-poppins text-[14px] font-bold text-brand-red hover:underline"
+        >
           Injection molding and tooling <Glyph name="arrow" class="h-4 w-4" stroke={2} />
         </a>
       </div>
@@ -318,26 +384,29 @@ const faq = [
             separate line, so you only pay for what you ask for.
           </p>
           <p class="mt-6 flex flex-wrap gap-2">
-            {FACTS.certifications.map((c) => <span class="rounded-full bg-brand-red-light px-3 py-1 font-inter text-[12px] font-semibold text-brand-red">{c}</span>)}
+            {FACTS.certifications.map((c) => (
+              <span class="rounded-full bg-brand-red-light px-3 py-1 font-inter text-[12px] font-semibold text-brand-red">{c}</span>
+            ))}
           </p>
-          <a href="/quality/" class="mt-6 inline-flex items-center gap-1.5 font-poppins text-[14px] font-bold text-brand-red hover:underline">
+          <a
+            href="/quality/"
+            class="mt-6 inline-flex items-center gap-1.5 font-poppins text-[14px] font-bold text-brand-red hover:underline"
+          >
             Quality and inspection <Glyph name="arrow" class="h-4 w-4" stroke={2} />
           </a>
         </div>
         <div class="grid gap-4 sm:grid-cols-3">
-          {
-            [
-              ['Standard check', 'Parts checked against your drawing before packing. Included with every order.'],
-              ['Sample report', 'A measured report on a sample of the parts from each batch.'],
-              ['Full report', 'Every part measured, for critical or safety parts.'],
-            ].map(([t, d], i) => (
-              <div class="rounded-2xl border border-brand-border p-5">
-                <span class="font-poppins text-[13px] font-extrabold text-brand-red">{String(i + 1).padStart(2, '0')}</span>
-                <h3 class="mt-3 font-poppins text-[16px] font-bold text-brand-black">{t}</h3>
-                <p class="mt-2 font-inter text-[13.5px] leading-relaxed text-brand-muted">{d}</p>
-              </div>
-            ))
-          }
+          {[
+            ['Standard check', 'Parts checked against your drawing before packing. Included with every order.'],
+            ['Sample report', 'A measured report on a sample of the parts from each batch.'],
+            ['Full report', 'Every part measured, for critical or safety parts.'],
+          ].map(([t, d], i) => (
+            <div class="rounded-2xl border border-brand-border p-5">
+              <span class="font-poppins text-[13px] font-extrabold text-brand-red">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-3 font-poppins text-[16px] font-bold text-brand-black">{t}</h3>
+              <p class="mt-2 font-inter text-[13.5px] leading-relaxed text-brand-muted">{d}</p>
+            </div>
+          ))}
           <div class="rounded-2xl bg-brand-surface p-5 sm:col-span-3">
             <p class="font-poppins text-[14px] font-bold text-brand-black">Documents on request</p>
             <p class="mt-2 font-inter text-[13.5px] leading-relaxed text-brand-muted">
@@ -354,18 +423,12 @@ const faq = [
   <section class="bg-brand-surface">
     <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
       <div class="grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-5">
-        {
-          [
-            { value: FACTS.founded, label: 'Founded' },
-            { value: FACTS.people, label: 'People on the team' },
-            ...FACTS.shipping,
-          ].map((s) => (
-            <div>
-              <p class="font-poppins text-[34px] font-extrabold tracking-[-1px] text-brand-black">{s.value}</p>
-              <p class="mt-1 font-inter text-[13px] text-brand-muted">{s.label}</p>
-            </div>
-          ))
-        }
+        {[{ value: FACTS.founded, label: 'Founded' }, { value: FACTS.people, label: 'People on the team' }, ...FACTS.shipping].map((s) => (
+          <div>
+            <p class="font-poppins text-[34px] font-extrabold tracking-[-1px] text-brand-black">{s.value}</p>
+            <p class="mt-1 font-inter text-[13px] text-brand-muted">{s.label}</p>
+          </div>
+        ))}
       </div>
       <p class="mt-8 text-center font-inter text-[13px] text-brand-hint">
         {FACTS.offices.map((o) => `${o.label}: ${o.city}`).join('  ·  ')}
@@ -384,22 +447,20 @@ const faq = [
         Both viewers run in your browser. Your file is opened on your computer and is not uploaded, until you choose to get a quote.
       </p>
       <div class="mt-8 grid gap-5 md:grid-cols-2">
-        {
-          TOOL_LINKS.map((t) => (
-            <a href={t.href} class="group flex items-start gap-5 rounded-2xl border border-brand-border p-6 hover:border-brand-black">
-              <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-black text-white">
-                <Glyph name={t.icon} class="h-7 w-7" />
+        {TOOL_LINKS.map((t) => (
+          <a href={t.href} class="group flex items-start gap-5 rounded-2xl border border-brand-border p-6 hover:border-brand-black">
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-black text-white">
+              <Glyph name={t.icon} class="h-7 w-7" />
+            </span>
+            <span>
+              <span class="block font-poppins text-[18px] font-bold text-brand-black">Free {t.label}</span>
+              <span class="mt-1.5 block font-inter text-[14px] leading-relaxed text-brand-muted">{t.text}</span>
+              <span class="mt-3 inline-flex items-center gap-1 font-poppins text-[13px] font-bold text-brand-red">
+                Open the viewer <Glyph name="arrow" class="h-3.5 w-3.5" stroke={2} />
               </span>
-              <span>
-                <span class="block font-poppins text-[18px] font-bold text-brand-black">Free {t.label}</span>
-                <span class="mt-1.5 block font-inter text-[14px] leading-relaxed text-brand-muted">{t.text}</span>
-                <span class="mt-3 inline-flex items-center gap-1 font-poppins text-[13px] font-bold text-brand-red">
-                  Open the viewer <Glyph name="arrow" class="h-3.5 w-3.5" stroke={2} />
-                </span>
-              </span>
-            </a>
-          ))
-        }
+            </span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -414,13 +475,22 @@ const faq = [
             Need it designed first? Our design team is next door.
           </h2>
           <p class="mt-3 max-w-2xl font-inter text-[15px] leading-relaxed text-brand-body">
-            CADLETE Designs takes products from an idea to manufacture-ready files: industrial and mechanical design, electronics and PCB design,
-            firmware and software. The same company then makes it here.
+            CADLETE Designs takes products from an idea to manufacture-ready files: industrial and mechanical design, electronics and PCB
+            design, firmware and software. The same company then makes it here.
           </p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <a href="/design-services/" class="inline-flex items-center rounded-md bg-brand-black px-5 py-3 font-poppins text-[14px] font-bold text-white hover:bg-brand-dark-hover">Design help</a>
-          <a href={DESIGN_URL} rel="noopener" class="inline-flex items-center gap-1.5 rounded-md border border-brand-border px-5 py-3 font-poppins text-[14px] font-bold text-brand-black hover:border-brand-black">
+          <a
+            href="/design-services/"
+            class="inline-flex items-center rounded-md bg-brand-black px-5 py-3 font-poppins text-[14px] font-bold text-white hover:bg-brand-dark-hover"
+          >
+            Design help
+          </a>
+          <a
+            href={DESIGN_URL}
+            rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-md border border-brand-border px-5 py-3 font-poppins text-[14px] font-bold text-brand-black hover:border-brand-black"
+          >
             cadletedesigns.com <Glyph name="external" class="h-3.5 w-3.5" />
           </a>
         </div>
@@ -432,7 +502,9 @@ const faq = [
   <section class="bg-white">
     <div class="mx-auto max-w-[920px] px-4 py-16 sm:px-6 md:py-20">
       <Label>Questions</Label>
-      <h2 class="mb-8 mt-3 font-poppins text-[30px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[34px]">Before you order</h2>
+      <h2 class="mb-8 mt-3 font-poppins text-[30px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[34px]">
+        Before you order
+      </h2>
       <Faq items={faq} />
       <a href="/faq/" class="mt-6 inline-flex items-center gap-1.5 font-poppins text-[14px] font-bold text-brand-red hover:underline">
         More questions <Glyph name="arrow" class="h-4 w-4" stroke={2} />

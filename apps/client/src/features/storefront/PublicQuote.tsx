@@ -31,7 +31,10 @@ export default function PublicQuote() {
       ) : (
         <p className="font-inter text-[13px] text-brand-muted">
           No account needed to see prices.{' '}
-          <a href={`/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`} className="font-semibold text-brand-red hover:underline">
+          <a
+            href={`/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+            className="font-semibold text-brand-red hover:underline"
+          >
             Sign in
           </a>{' '}
           if you already have one.

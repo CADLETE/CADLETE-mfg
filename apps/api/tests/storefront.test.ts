@@ -64,9 +64,7 @@ describe('PCB estimate from typed specifications', () => {
 
   it('reports missing or impossible options instead of guessing', async () => {
     const b = browser(app);
-    const res = await b
-      .post('/api/v1/services/pcb-fabrication/estimate', { quantity: 5, config: { ...board, layers: 3 } })
-      .expect(200);
+    const res = await b.post('/api/v1/services/pcb-fabrication/estimate', { quantity: 5, config: { ...board, layers: 3 } }).expect(200);
     expect(res.body.outcome.mode).toBe('INCOMPLETE');
     expect(res.body.outcome.total).toBeNull();
     expect(res.body.outcome.items[0].fieldErrors.map((e: { path: string }) => e.path)).toContain('layers');

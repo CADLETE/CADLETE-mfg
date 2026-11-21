@@ -1,0 +1,95 @@
+---
+import Site from '../../layouts/Site.astro';
+import Label from '../../components/site/Label.astro';
+import Glyph from '../../components/site/Glyph.astro';
+import { DESIGN_URL } from '../../lib/site';
+
+const lines = [
+  {
+    slug: 'product-development',
+    title: 'Complete product development',
+    text: 'One team from idea to production: industrial design, mechanical, electronics, firmware, software and manufacturing.',
+  },
+  {
+    slug: 'mechanical-design',
+    title: 'Mechanical and industrial design',
+    text: 'Concept, 3D CAD, enclosures, renders and design for manufacturing, ending in manufacture-ready files.',
+  },
+  {
+    slug: 'pcb-design',
+    title: 'PCB and electronics design',
+    text: 'Schematic, PCB layout, component selection, ending in Gerbers, BOM and assembly files.',
+  },
+  {
+    slug: 'firmware-software',
+    title: 'Firmware and software',
+    text: 'Embedded firmware, mobile apps, web dashboards, back ends and IoT data systems for hardware products.',
+  },
+];
+---
+
+<Site
+  title="Product Design Help Before Manufacturing | CADLETE Mfg"
+  description="No CAD yet? CADLETE Designs takes products from idea to manufacture-ready files: industrial, mechanical, PCB and firmware design, then CADLETE Mfg makes them."
+>
+  <section class="bg-brand-black text-white">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 md:py-20">
+      <Label dark>Design help</Label>
+      <h1 class="mt-3 max-w-3xl font-poppins text-[34px] font-extrabold leading-[1.08] tracking-[-1px] md:text-[44px] md:tracking-[-1.5px]">
+        No CAD yet? Design it with the team that will make it.
+      </h1>
+      <p class="mt-4 max-w-2xl font-inter text-[16px] leading-relaxed text-white/70">
+        CADLETE Mfg is the manufacturing service of CADLETE Designs, a product design and engineering company founded in 2017. If your
+        product is still an idea, a sketch or a prototype, our design team turns it into manufacture-ready files, then the same company
+        makes it here.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href="/quote/?service=product-development"
+          class="inline-flex items-center rounded-md bg-brand-red px-6 py-3.5 font-poppins text-[14px] font-bold text-white hover:bg-brand-red-hover"
+        >
+          Tell us about your product
+        </a>
+        <a
+          href={DESIGN_URL}
+          rel="noopener"
+          class="inline-flex items-center gap-2 rounded-md border border-white/25 px-6 py-3.5 font-poppins text-[14px] font-bold text-white hover:border-white/60"
+        >
+          Visit cadletedesigns.com <Glyph name="external" class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <div class="grid gap-5 md:grid-cols-2">
+        {lines.map((l) => (
+          <div class="flex gap-5 rounded-2xl border border-brand-border p-6">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
+              <Glyph name={l.slug} class="h-6 w-6" />
+            </span>
+            <div>
+              <h2 class="font-poppins text-[17px] font-bold text-brand-black">{l.title}</h2>
+              <p class="mt-1.5 font-inter text-[14px] leading-relaxed text-brand-muted">{l.text}</p>
+              <a
+                href={`/quote/?service=${l.slug}`}
+                class="mt-3 inline-flex items-center gap-1.5 font-poppins text-[13px] font-bold text-brand-red hover:underline"
+              >
+                Start a request <Glyph name="arrow" class="h-3.5 w-3.5" stroke={2} />
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="mt-8 max-w-3xl font-inter text-[14.5px] leading-relaxed text-brand-body">
+        Design requests need no file: describe where you are (just an idea, sketches, CAD, a prototype or ready for production) and an
+        engineer replies within 24 hours. Portfolio, case studies and the full list of engineering services are on
+        <a href={DESIGN_URL} rel="noopener" class="font-semibold text-brand-red hover:underline">
+          cadletedesigns.com
+        </a>
+        .
+      </p>
+    </div>
+  </section>
+</Site>

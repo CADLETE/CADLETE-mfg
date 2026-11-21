@@ -24,3 +24,6 @@ docs/rates/CADLETE_Rate_Sheet_Filled.xlsx
 
 # Local screenshots and scratch output
 /.shots/
+
+# Browser builds copied from node_modules by apps/client/scripts/copy-vendor.mjs
+apps/client/public/vendor/

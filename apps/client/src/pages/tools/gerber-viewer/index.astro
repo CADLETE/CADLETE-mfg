@@ -1,0 +1,93 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Label from '../../../components/site/Label.astro';
+import Glyph from '../../../components/site/Glyph.astro';
+import Faq from '../../../components/site/Faq.astro';
+import GerberViewer from '../../../features/tools/GerberViewer';
+
+const features = [
+  {
+    icon: 'layers',
+    title: 'Top and bottom',
+    text: 'Copper, solder mask, silkscreen, paste and drills stacked into a realistic board render.',
+  },
+  {
+    icon: 'ruler',
+    title: 'Size and layer count',
+    text: 'Board size from the outline layer and the number of copper layers, ready for your order.',
+  },
+  {
+    icon: 'search',
+    title: 'Layer check',
+    text: 'See which file was recognized as which layer, and which files were not recognized at all.',
+  },
+  { icon: 'lock', title: 'Private', text: 'The files are read on your computer. Nothing is uploaded until you ask for a price.' },
+];
+const faq = [
+  {
+    q: 'Which files can I open?',
+    a: 'RS-274X (extended) Gerber files and Excellon drill files, as one ZIP or as separate files. Layer names from KiCad, Altium, Eagle, EasyEDA and most other tools are recognized.',
+  },
+  {
+    q: 'Why is a layer missing?',
+    a: 'The viewer recognizes layers by their file names. If a file is listed as "not recognized", rename it with a standard extension (for example .GTL for top copper) or check that it is a Gerber file.',
+  },
+  {
+    q: 'Is the board size exact?',
+    a: 'It comes from the board outline layer. Without an outline, the size is taken from the artwork and may be slightly larger than the board.',
+  },
+  {
+    q: 'How do I order the boards?',
+    a: 'Open your Gerber ZIP and press "Get a PCB fabrication price". The ZIP is uploaded privately, and the size and layer count are read again on our side for your instant price.',
+  },
+];
+---
+
+<Site
+  title="Free Online Gerber Viewer: View PCB Gerber Files | CADLETE Mfg"
+  description="View Gerber and drill files in your browser for free. See the PCB top and bottom, board size, copper layer count and every layer. Nothing is uploaded."
+>
+  <section class="bg-brand-surface">
+    <div class="mx-auto max-w-[1240px] px-4 pb-14 pt-10 sm:px-6">
+      <Label>Free tool</Label>
+      <h1 class="mt-3 font-poppins text-[32px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[40px]">
+        Online Gerber viewer
+      </h1>
+      <p class="mb-8 mt-2 max-w-2xl font-inter text-[15.5px] leading-relaxed text-brand-muted">
+        Check a Gerber set before you order: see the board top and bottom, its size and its layers. Free, with no account, and your files
+        stay on your computer.
+      </p>
+      <GerberViewer client:only="react" />
+    </div>
+  </section>
+
+  <section class="bg-white">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {features.map((f) => (
+          <div class="rounded-2xl border border-brand-border p-5">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
+              <Glyph name={f.icon} class="h-5 w-5" />
+            </span>
+            <h2 class="mt-4 font-poppins text-[15px] font-bold text-brand-black">{f.title}</h2>
+            <p class="mt-1.5 font-inter text-[13.5px] leading-relaxed text-brand-muted">{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-brand-surface">
+    <div class="mx-auto max-w-[920px] px-4 py-14 sm:px-6">
+      <h2 class="mb-6 font-poppins text-[26px] font-extrabold tracking-[-1px] text-brand-black">Gerber viewer questions</h2>
+      <Faq items={faq} />
+      <p class="mt-6 font-inter text-[14px] text-brand-muted">
+        Need the enclosure too? Open its STEP in the{' '}
+        <a href="/tools/cad-viewer/" class="font-semibold text-brand-red hover:underline">
+          free CAD viewer
+        </a>
+        .
+      </p>
+    </div>
+  </section>
+</Site>

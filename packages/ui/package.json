@@ -18,7 +18,9 @@
     "./theme.css": "./src/theme.css",
     "./fonts.css": "./src/fonts.css",
     "./icons": "./src/icons.tsx",
-    "./service-icons": "./src/service-icons.ts"
+    "./service-icons": "./src/service-icons.ts",
+    "./viewers/studio": "./src/viewers/ModelStudio.tsx",
+    "./viewers/panzoom": "./src/viewers/PanZoom.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

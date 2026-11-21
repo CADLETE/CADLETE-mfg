@@ -1,0 +1,93 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Label from '../../../components/site/Label.astro';
+import Glyph from '../../../components/site/Glyph.astro';
+import Faq from '../../../components/site/Faq.astro';
+import CadViewer from '../../../features/tools/CadViewer';
+
+const features = [
+  {
+    icon: 'cube',
+    title: 'STEP, IGES, STL, OBJ, 3MF',
+    text: 'Solid models are read with OpenCASCADE, meshes with three.js, all in your browser.',
+  },
+  {
+    icon: 'layers',
+    title: 'Model tree and explode',
+    text: 'Select, hide or isolate parts of an assembly and pull it apart with the explode slider.',
+  },
+  { icon: 'ruler', title: 'Measure', text: 'Point-to-point distances, plus each part’s size, volume, surface area and triangle count.' },
+  {
+    icon: 'eye',
+    title: 'Views and colors',
+    text: 'Standard views, wireframe and full screen. Drag colors onto parts to check a color scheme.',
+  },
+];
+const faq = [
+  {
+    q: 'Is my file uploaded?',
+    a: 'No. The viewer reads the file on your computer. It is only uploaded if you press "Get a quote for this part" and choose a service, and then it is stored privately for your quote.',
+  },
+  {
+    q: 'Which formats can I open?',
+    a: 'STEP (.step, .stp), IGES (.iges, .igs), STL, OBJ and 3MF, up to 150 MB. Native CAD files (SolidWorks, Fusion, Creo and others) can be sent for a quote but not viewed here: export a STEP to view them.',
+  },
+  {
+    q: 'Why does my STL look the wrong size?',
+    a: 'STL and OBJ files carry no units. The viewer reads them as millimeters. If your file was exported in inches, the sizes shown are 25.4 times too small.',
+  },
+  {
+    q: 'Are the volume and measurements exact?',
+    a: 'They are measured from the tessellated model, so they are very close but not exact for curved solids. Use them as a check, not for inspection.',
+  },
+];
+---
+
+<Site
+  title="Free Online CAD Viewer: STEP, IGES, STL, OBJ, 3MF | CADLETE Mfg"
+  description="Open STEP, IGES, STL, OBJ and 3MF files in your browser for free. Model tree, explode view, measuring, volume and surface area. Nothing is uploaded."
+>
+  <section class="bg-brand-surface">
+    <div class="mx-auto max-w-[1240px] px-4 pb-14 pt-10 sm:px-6">
+      <Label>Free tool</Label>
+      <h1 class="mt-3 font-poppins text-[32px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[40px]">
+        Online CAD viewer
+      </h1>
+      <p class="mb-8 mt-2 max-w-2xl font-inter text-[15.5px] leading-relaxed text-brand-muted">
+        Open a 3D file in your browser, look through the assembly, measure it and check its size and volume. Free, with no account, and your
+        file stays on your computer.
+      </p>
+      <CadViewer client:only="react" />
+    </div>
+  </section>
+
+  <section class="bg-white">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {features.map((f) => (
+          <div class="rounded-2xl border border-brand-border p-5">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
+              <Glyph name={f.icon} class="h-5 w-5" />
+            </span>
+            <h2 class="mt-4 font-poppins text-[15px] font-bold text-brand-black">{f.title}</h2>
+            <p class="mt-1.5 font-inter text-[13.5px] leading-relaxed text-brand-muted">{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-brand-surface">
+    <div class="mx-auto max-w-[920px] px-4 py-14 sm:px-6">
+      <h2 class="mb-6 font-poppins text-[26px] font-extrabold tracking-[-1px] text-brand-black">CAD viewer questions</h2>
+      <Faq items={faq} />
+      <p class="mt-6 font-inter text-[14px] text-brand-muted">
+        Working on boards? Try the{' '}
+        <a href="/tools/gerber-viewer/" class="font-semibold text-brand-red hover:underline">
+          free Gerber viewer
+        </a>
+        .
+      </p>
+    </div>
+  </section>
+</Site>

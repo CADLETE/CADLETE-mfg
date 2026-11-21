@@ -46,7 +46,7 @@ export type EmailTemplate =
   | { template: 'staff-notice'; to: string; data: { subject: string; lines: string[]; link: string } };
 
 export function renderEmail(t: EmailTemplate): MailMessage {
-  const sign = '\n\nCADLETE Designs\nAhmedabad · Rajkot · Ludwigsburg\nhttps://cadletedesigns.com';
+  const sign = '\n\nCADLETE Mfg, custom manufacturing by CADLETE Designs\nAhmedabad · Rajkot · Ludwigsburg';
   switch (t.template) {
     case 'verify-email':
       return {

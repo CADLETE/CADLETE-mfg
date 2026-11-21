@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import type { FileDto, PricingOutcome, RequirementField, ServiceDetail } from '@cadlete/shared';
+import type { PricingOutcome, RequirementField, ServiceDetail } from '@cadlete/shared';
 import { money } from '@cadlete/shared';
 import { cx, Spinner } from '@cadlete/ui';
 import { ServiceIcon, SiteIcon } from '@cadlete/ui/icons';
-import { api, ApiError, uploadFile } from '../../lib/api';
-import { baseName, draftStore, isPart, roleFor } from '../wizard/parts';
+import { api } from '../../lib/api';
+import { startQuote } from './handoff';
 
 /**
  * The homepage quote bar: a row of service tabs; under the active tab, that
@@ -167,49 +167,22 @@ export default function QuoteBar({ tabs, initial }: { tabs: QuoteTab[]; initial?
       return;
     }
     setError(null);
-    setBusy('Starting your quote');
+    // Board specs other than size and layers carry over; size and layers are read from the Gerbers.
+    const configuration =
+      isPcb && board
+        ? {
+            thicknessMm: board.thicknessMm,
+            copperOz: board.copperOz,
+            surfaceFinish: board.surfaceFinish,
+            solderMask: board.solderMask,
+            silkscreen: board.silkscreen,
+            electricalTest: board.electricalTest,
+          }
+        : {};
     try {
-      const { request } = await api<{ request: { id: string } }>('/quote-requests', {
-        method: 'POST',
-        body: { serviceSlug: active, source: 'website', attribution: { cta: 'home-quote-bar' } },
-      });
-      const uploaded: FileDto[] = [];
-      for (const [i, f] of files.entries()) {
-        setBusy(files.length > 1 ? `Uploading ${i + 1} of ${files.length}` : 'Uploading your file');
-        const { file } = await uploadFile(f, () => {});
-        uploaded.push(file as FileDto);
-      }
-      setBusy('Opening your quote');
-      // Board specs other than size and layers carry over; size and layers are read from the Gerbers.
-      const pcbChoices =
-        isPcb && board
-          ? {
-              thicknessMm: board.thicknessMm,
-              copperOz: board.copperOz,
-              surfaceFinish: board.surfaceFinish,
-              solderMask: board.solderMask,
-              silkscreen: board.silkscreen,
-              electricalTest: board.electricalTest,
-            }
-          : {};
-      const options = Object.fromEntries(Object.entries(mine).filter(([, v]) => v !== '' && v !== undefined && v !== null));
-      await api(`/quote-requests/${request.id}`, {
-        method: 'PATCH',
-        body: {
-          items: uploaded.filter(isPart).map((f) => ({ fileId: f.id, name: baseName(f.name), quantity, configuration: pcbChoices, note: null })),
-          attachments: uploaded.filter((f) => !isPart(f)).map((f) => ({ fileId: f.id, role: roleFor(f) })),
-          options,
-        },
-      });
-      draftStore.set(request.id);
-      window.location.href = `/quote/?draft=${encodeURIComponent(request.id)}`;
+      await startQuote({ service: active, files, quantity, configuration, options: mine, cta: 'quote-bar', onStatus: setBusy });
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        // Guest quotes are switched off: an account is needed first.
-        window.location.href = `/register/?next=${encodeURIComponent(`/quote/?service=${active}`)}`;
-        return;
-      }
-      setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
       setBusy(null);
     }
   }
@@ -284,12 +257,18 @@ export default function QuoteBar({ tabs, initial }: { tabs: QuoteTab[]; initial?
                       type="button"
                       onClick={() => {
                         const th = (pcbOpts.thicknesses as { mm: number; layers: number[] }[]).filter((t) => t.layers.includes(l));
-                        setBoard({ ...board, layers: l, thicknessMm: th.some((t) => t.mm === board.thicknessMm) ? board.thicknessMm : (th[0]?.mm ?? board.thicknessMm) });
+                        setBoard({
+                          ...board,
+                          layers: l,
+                          thicknessMm: th.some((t) => t.mm === board.thicknessMm) ? board.thicknessMm : (th[0]?.mm ?? board.thicknessMm),
+                        });
                       }}
                       aria-pressed={board.layers === l}
                       className={cx(
                         'min-w-[52px] rounded-md border px-3 py-2 font-inter text-[13px] font-semibold',
-                        board.layers === l ? 'border-brand-red bg-brand-red-light text-brand-red' : 'border-brand-border text-brand-black hover:border-brand-black',
+                        board.layers === l
+                          ? 'border-brand-red bg-brand-red-light text-brand-red'
+                          : 'border-brand-border text-brand-black hover:border-brand-black',
                       )}
                     >
                       {l}
@@ -345,7 +324,11 @@ export default function QuoteBar({ tabs, initial }: { tabs: QuoteTab[]; initial?
               </label>
               <label className="col-span-2 sm:col-span-1">
                 <span className={labelCls}>Surface finish</span>
-                <select className={fieldCls} value={board.surfaceFinish} onChange={(e) => setBoard({ ...board, surfaceFinish: e.target.value })}>
+                <select
+                  className={fieldCls}
+                  value={board.surfaceFinish}
+                  onChange={(e) => setBoard({ ...board, surfaceFinish: e.target.value })}
+                >
                   {(pcbOpts.surfaceFinishes as { code: string; name: string }[]).map((f) => (
                     <option key={f.code} value={f.code}>
                       {f.name}
@@ -365,7 +348,11 @@ export default function QuoteBar({ tabs, initial }: { tabs: QuoteTab[]; initial?
               </label>
               <label>
                 <span className={labelCls}>Copper</span>
-                <select className={fieldCls} value={board.copperOz} onChange={(e) => setBoard({ ...board, copperOz: Number(e.target.value) })}>
+                <select
+                  className={fieldCls}
+                  value={board.copperOz}
+                  onChange={(e) => setBoard({ ...board, copperOz: Number(e.target.value) })}
+                >
                   {(pcbOpts.copperWeights as number[]).map((w) => (
                     <option key={w} value={w}>
                       {w} oz
@@ -512,7 +499,10 @@ export default function QuoteBar({ tabs, initial }: { tabs: QuoteTab[]; initial?
             </div>
           )}
           {error && (
-            <p role="alert" className="mt-3 rounded-lg border border-brand-error-border bg-brand-red-light px-3 py-2 font-inter text-[13px] text-brand-error-ink">
+            <p
+              role="alert"
+              className="mt-3 rounded-lg border border-brand-error-border bg-brand-red-light px-3 py-2 font-inter text-[13px] text-brand-error-ink"
+            >
               {error}
             </p>
           )}
@@ -572,7 +562,9 @@ export default function QuoteBar({ tabs, initial }: { tabs: QuoteTab[]; initial?
               )}
               {estimate?.state === 'unavailable' && <p className="mt-2 font-inter text-[13px] text-white/75">{estimate.reason}</p>}
               {outcome?.isDemoPricing && (
-                <p className="mt-3 inline-block rounded bg-white/10 px-2 py-1 font-inter text-[11px] text-white/70">Demonstration pricing</p>
+                <p className="mt-3 inline-block rounded bg-white/10 px-2 py-1 font-inter text-[11px] text-white/70">
+                  Demonstration pricing
+                </p>
               )}
               <p className="mt-3 font-inter text-[12px] leading-relaxed text-white/50">
                 Estimated from the specifications you typed. Upload your Gerbers for a firm price. Shipping and taxes are confirmed on your

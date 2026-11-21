@@ -17,6 +17,16 @@ export interface NavLink {
 }
 
 export const TOOL_LINKS = [
-  { href: '/tools/cad-viewer/', label: 'CAD viewer', icon: 'cube', text: 'Open STEP, IGES, STL, OBJ and 3MF in your browser. Measure, section by part, check size and volume.' },
-  { href: '/tools/gerber-viewer/', label: 'Gerber viewer', icon: 'layers', text: 'See your board top and bottom from a Gerber ZIP, with layers and size, before you order.' },
+  {
+    href: '/tools/cad-viewer/',
+    label: 'CAD viewer',
+    icon: 'cube',
+    text: 'Open STEP, IGES, STL, OBJ and 3MF in your browser. Measure, section by part, check size and volume.',
+  },
+  {
+    href: '/tools/gerber-viewer/',
+    label: 'Gerber viewer',
+    icon: 'layers',
+    text: 'See your board top and bottom from a Gerber ZIP, with layers and size, before you order.',
+  },
 ];

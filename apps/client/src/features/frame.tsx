@@ -17,8 +17,8 @@ const NAV: NavItem[] = [
   { href: '/team/', label: 'Team', icon: 'users' },
   { href: '/support/', label: 'Support', icon: 'help' },
   { href: '/settings/', label: 'Settings', icon: 'settings' },
-  { href: '/tools/cad-viewer/', label: 'CAD viewer', icon: 'cube' },
-  { href: '/tools/gerber-viewer/', label: 'Gerber viewer', icon: 'chip' },
+  { href: '/viewer/cad/', label: 'CAD viewer', icon: 'cube' },
+  { href: '/viewer/gerber/', label: 'Gerber viewer', icon: 'chip' },
   { href: '/quotes/new/', label: 'Get a quote', icon: 'plus', primary: true },
 ];
 

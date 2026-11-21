@@ -8,3 +8,4 @@ apps/api/prisma/migrations
 apps/api/storage
 apps/api/storage-test
 apps/api/tests/fixtures
+apps/client/public/vendor

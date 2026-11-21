@@ -17,9 +17,8 @@ const cols = FAMILIES.filter((f) => f.key !== 'packaging').map((f) => ({
       <div>
         <BrandLogo tone="dark" size="md" />
         <p class="mt-5 max-w-[340px] font-inter text-[14px] leading-relaxed text-white/65">
-          Custom manufacturing by CADLETE Designs: parts, tooling, electronics and packaging, from one prototype to production. {
-            FACTS.replyPromise
-          }
+          Custom manufacturing by CADLETE Designs: parts, tooling, electronics and packaging, from one prototype to production.{' '}
+          {FACTS.replyPromise}
         </p>
         <a
           href={DESIGN_URL}
@@ -30,58 +29,84 @@ const cols = FAMILIES.filter((f) => f.key !== 'packaging').map((f) => ({
         </a>
       </div>
 
-      {
-        cols.map((c) => (
-          <div>
-            <p class="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-red">{c.name}</p>
-            <ul class="mt-4 space-y-2.5 font-inter text-[13px]">
-              {c.items.map((s) => (
-                <li>
-                  <a href={`/${s.slug}/`} class="text-white/65 hover:text-white">
-                    {s.short}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+      {cols.map((c) => (
+        <div>
+          <p class="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-red">{c.name}</p>
+          <ul class="mt-4 space-y-2.5 font-inter text-[13px]">
+            {c.items.map((s) => (
+              <li>
+                <a href={`/${s.slug}/`} class="text-white/65 hover:text-white">
+                  {s.short}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
 
       <div>
         <p class="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-red">Company</p>
         <ul class="mt-4 space-y-2.5 font-inter text-[13px]">
-          <li><a href="/how-it-works/" class="text-white/65 hover:text-white">How it works</a></li>
-          <li><a href="/quality/" class="text-white/65 hover:text-white">Quality and inspection</a></li>
-          {TOOL_LINKS.map((t) => <li><a href={t.href} class="text-white/65 hover:text-white">Free {t.label}</a></li>)}
-          <li><a href="/about/" class="text-white/65 hover:text-white">About</a></li>
-          <li><a href="/faq/" class="text-white/65 hover:text-white">Questions</a></li>
-          <li><a href="/contact/" class="text-white/65 hover:text-white">Contact</a></li>
+          <li>
+            <a href="/how-it-works/" class="text-white/65 hover:text-white">
+              How it works
+            </a>
+          </li>
+          <li>
+            <a href="/quality/" class="text-white/65 hover:text-white">
+              Quality and inspection
+            </a>
+          </li>
+          {TOOL_LINKS.map((t) => (
+            <li>
+              <a href={t.href} class="text-white/65 hover:text-white">
+                Free {t.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/about/" class="text-white/65 hover:text-white">
+              About
+            </a>
+          </li>
+          <li>
+            <a href="/faq/" class="text-white/65 hover:text-white">
+              Questions
+            </a>
+          </li>
+          <li>
+            <a href="/contact/" class="text-white/65 hover:text-white">
+              Contact
+            </a>
+          </li>
         </ul>
       </div>
     </div>
 
     <div class="mt-12 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-3">
-      {
-        FACTS.offices.map((o) => (
-          <div class="flex items-start gap-3">
-            <Glyph name="pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand-red" />
-            <p class="font-inter text-[13px] leading-snug">
-              <span class="block text-white">{o.label}</span>
-              <span class="text-white/55">{o.city}</span>
-            </p>
-          </div>
-        ))
-      }
+      {FACTS.offices.map((o) => (
+        <div class="flex items-start gap-3">
+          <Glyph name="pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand-red" />
+          <p class="font-inter text-[13px] leading-snug">
+            <span class="block text-white">{o.label}</span>
+            <span class="text-white/55">{o.city}</span>
+          </p>
+        </div>
+      ))}
     </div>
 
-    <div
-      class="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 font-inter text-[12px] text-white/45 md:flex-row md:items-center md:justify-between"
-    >
+    <div class="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 font-inter text-[12px] text-white/45 md:flex-row md:items-center md:justify-between">
       <p>© {year} CADLETE Designs. CADLETE Mfg is the manufacturing service of CADLETE Designs.</p>
       <p class="flex flex-wrap gap-x-5 gap-y-2">
-        <a href={`mailto:${CONTACT.email}`} class="hover:text-white">{CONTACT.email}</a>
-        <a href="/legal/terms/" class="hover:text-white">Terms</a>
-        <a href="/legal/privacy/" class="hover:text-white">Privacy</a>
+        <a href={`mailto:${CONTACT.email}`} class="hover:text-white">
+          {CONTACT.email}
+        </a>
+        <a href="/legal/terms/" class="hover:text-white">
+          Terms
+        </a>
+        <a href="/legal/privacy/" class="hover:text-white">
+          Privacy
+        </a>
         <span>{FACTS.certifications.join(' · ')}</span>
       </p>
     </div>

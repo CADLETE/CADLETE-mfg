@@ -9,7 +9,7 @@ const app = createApp(ctx);
 const server = app.listen(ctx.config.PORT, () => {
   ctx.logger.info(
     { port: ctx.config.PORT, env: ctx.config.NODE_ENV, demoPricing: ctx.config.ALLOW_DEMO_PRICING },
-    'CADLETE portal API listening',
+    'CADLETE Mfg API listening',
   );
 });
 const worker = ctx.config.RUN_WORKER ? startWorker(ctx) : null;

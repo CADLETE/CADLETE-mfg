@@ -1002,19 +1002,21 @@ export function ReviewStep({
             </a>
           </div>
         </section>
-      ) : block(
-        'We will reply to',
-        null,
-        <p className="font-inter text-[14px] leading-relaxed text-brand-body">
-          {me.user.name}
-          {company ? `, ${company.name}` : ''}
-          <br />
-          <span className="text-brand-muted">{me.user.email}</span>
-          <br />
-          <a href="/settings/" className="font-inter text-xs font-semibold text-brand-red hover:underline">
-            Change contact details
-          </a>
-        </p>,
+      ) : (
+        block(
+          'We will reply to',
+          null,
+          <p className="font-inter text-[14px] leading-relaxed text-brand-body">
+            {me.user.name}
+            {company ? `, ${company.name}` : ''}
+            <br />
+            <span className="text-brand-muted">{me.user.email}</span>
+            <br />
+            <a href="/settings/" className="font-inter text-xs font-semibold text-brand-red hover:underline">
+              Change contact details
+            </a>
+          </p>,
+        )
       )}
 
       <div className="rounded-xl bg-brand-surface p-5">

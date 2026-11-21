@@ -1,0 +1,113 @@
+---
+import Site from '../../layouts/Site.astro';
+import Label from '../../components/site/Label.astro';
+import Faq from '../../components/site/Faq.astro';
+import CtaBand from '../../components/site/CtaBand.astro';
+import { FACTS } from '../../content/services';
+
+const groups = [
+  {
+    title: 'Quotes and prices',
+    items: [
+      {
+        q: 'Do I need an account to see a price?',
+        a: 'No. You can upload files and see an instant price or a PCB estimate without an account. You create a free account when you send the request, so you can approve, pay and follow the order.',
+      },
+      {
+        q: 'Which services have instant prices?',
+        a: '3D printing, laser cutting and PCB fabrication are priced from your file. Other services are priced by an engineer, and we respond to every enquiry within 24 hours.',
+      },
+      {
+        q: 'What is the difference between an instant quote, an estimate and a quotation?',
+        a: 'An instant quote is a firm price you can approve. A preliminary estimate is a labeled range an engineer confirms. An engineer quotation is prepared by an engineer after reviewing your files. Each one is labeled on screen and on the PDF.',
+      },
+      {
+        q: 'How long is a quotation valid?',
+        a: 'The validity date is printed on each quotation. After it, ask for a new one with one click.',
+      },
+      {
+        q: 'Is there a minimum order?',
+        a: 'No. Each process has a quantity where it gives the best price per part, and our engineers suggest the right process for your volume.',
+      },
+    ],
+  },
+  {
+    title: 'Files and confidentiality',
+    items: [
+      {
+        q: 'Which files can I upload?',
+        a: 'STEP, IGES, STL, OBJ, 3MF, DXF and Gerber ZIP files are measured automatically. DWG, native CAD files, PDF drawings, BOM spreadsheets, images and office documents are accepted for engineer review.',
+      },
+      {
+        q: 'Who can see my files?',
+        a: 'They are stored privately and seen only by the engineers on your job. Every download by our staff is recorded.',
+      },
+      { q: 'Do you sign NDAs?', a: 'Yes. Tick "NDA wanted" on your request and we send one before your files are opened.' },
+      {
+        q: 'Do you change my files?',
+        a: 'Never. We measure a copy; your original is stored untouched. If a change is needed, the engineer asks you and you send a revised file.',
+      },
+    ],
+  },
+  {
+    title: 'Orders, payment and delivery',
+    items: [
+      {
+        q: 'How can I pay?',
+        a: 'Online, by bank transfer, or against a purchase order, as shown when you confirm the order. Any advance due before production is shown clearly.',
+      },
+      {
+        q: 'Where do you ship?',
+        a: `We have delivered to ${FACTS.countries} countries by express air and by sea container. Shipping is quoted for your address before you pay.`,
+      },
+      {
+        q: 'Can you deliver with duties paid?',
+        a: 'Yes. Choose "to the door, duties paid" on your job and the estimated duty is shown on your quotation.',
+      },
+      {
+        q: 'How do I track my order?',
+        a: 'Every order has a page in your account with its stage, updates with photos, documents and the shipment tracking link.',
+      },
+      {
+        q: 'How do I reorder a part?',
+        a: 'Parts you have ordered appear in Parts. Agreed repeat prices let you type a quantity and order again.',
+      },
+    ],
+  },
+  {
+    title: 'Tooling and quality',
+    items: [
+      { q: 'Who owns the molds?', a: 'You do, from day one. Each mold and die has a passport in your account and you can ask to move it.' },
+      {
+        q: 'Do I approve samples before production?',
+        a: 'Yes, for molded and cast parts: first on video and photos, then physical samples, before any production run.',
+      },
+      {
+        q: 'Which inspection documents can I get?',
+        a: 'Certificates of conformance, material certificates, dimensional and first article inspection reports, and RoHS and REACH declarations, on request.',
+      },
+    ],
+  },
+];
+---
+
+<Site
+  title="Questions About Ordering Custom Parts | CADLETE Mfg"
+  description="Answers about quotes, prices, files, NDAs, payment, shipping, tooling ownership and quality at CADLETE Mfg."
+>
+  <section class="bg-white">
+    <div class="mx-auto max-w-[920px] px-4 pb-14 pt-10 sm:px-6">
+      <Label>Questions</Label>
+      <h1 class="mt-3 font-poppins text-[34px] font-extrabold leading-[1.08] tracking-[-1px] text-brand-black md:text-[44px]">
+        Questions and answers
+      </h1>
+      {groups.map((g) => (
+        <div class="mt-10">
+          <h2 class="mb-4 font-poppins text-[20px] font-bold text-brand-black">{g.title}</h2>
+          <Faq items={g.items} />
+        </div>
+      ))}
+    </div>
+  </section>
+  <CtaBand />
+</Site>

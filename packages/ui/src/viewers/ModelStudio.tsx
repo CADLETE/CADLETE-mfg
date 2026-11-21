@@ -107,7 +107,21 @@ const I = {
   reset: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5',
 };
 
-export default function ModelStudio({ file, weight, onClose }: { file: FileDto; weight?: PartWeight | null; onClose: () => void }) {
+export default function ModelStudio({
+  file,
+  weight,
+  onClose,
+  buffer,
+  inline = false,
+}: {
+  file: FileDto;
+  weight?: PartWeight | null;
+  onClose: () => void;
+  /** A CDM1 mesh already in memory (the free viewer parses files in the browser); otherwise it is fetched. */
+  buffer?: ArrayBuffer;
+  /** Render in the page instead of as a full-window dialog. */
+  inline?: boolean;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<StudioApi | null>(null);
@@ -135,7 +149,7 @@ export default function ModelStudio({ file, weight, onClose }: { file: FileDto; 
           import('three'),
           import('three/examples/jsm/controls/OrbitControls.js'),
           import('three/examples/jsm/utils/BufferGeometryUtils.js'),
-          fetchBinary(`/files/${file.id}/preview/mesh`),
+          buffer ?? fetchBinary(`/files/${file.id}/preview/mesh`),
         ]);
         if (disposed || !host.current) return;
         const { header, positions, indices, triangles } = decodeCdm(buf);
@@ -444,20 +458,20 @@ export default function ModelStudio({ file, weight, onClose }: { file: FileDto; 
   // Escape closes the view (the browser leaves full screen first on its own).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.fullscreenElement) onClose();
+      if (e.key === 'Escape' && !document.fullscreenElement && !inline) onClose();
     };
     const onFs = () => setFullscreen(!!document.fullscreenElement);
     document.addEventListener('keydown', onKey);
     document.addEventListener('fullscreenchange', onFs);
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!inline) document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('fullscreenchange', onFs);
       document.body.style.overflow = overflow;
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     };
-  }, [onClose]);
+  }, [onClose, inline]);
 
   const select = useCallback((i: number | null) => {
     setSelected(i);
@@ -820,13 +834,17 @@ export default function ModelStudio({ file, weight, onClose }: { file: FileDto; 
     </section>
   );
 
-  return createPortal(
+  const view = (
     <div
       ref={root}
-      role="dialog"
-      aria-modal="true"
+      role={inline ? 'region' : 'dialog'}
+      aria-modal={inline ? undefined : true}
       aria-label={`3D view of ${file.name}`}
-      className="fixed inset-0 z-[80] flex flex-col bg-brand-white"
+      className={
+        inline && !fullscreen
+          ? 'relative flex h-[min(80vh,860px)] min-h-[560px] flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-white'
+          : 'fixed inset-0 z-[80] flex flex-col bg-brand-white'
+      }
     >
       {/* Top bar */}
       <header className="flex shrink-0 items-center gap-3 bg-brand-black px-3 py-2 text-white sm:px-4">
@@ -1013,7 +1031,7 @@ export default function ModelStudio({ file, weight, onClose }: { file: FileDto; 
           </div>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
+  return inline ? view : createPortal(view, document.body);
 }

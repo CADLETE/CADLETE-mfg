@@ -88,21 +88,48 @@ export const SERVICES: ServiceContent[] = [
       { label: 'First samples', value: '7 to 10 working days' },
       { label: 'Production', value: '2 to 4 weeks' },
     ],
-    materials: ['Aluminum 6061', 'Aluminum 7075', 'Stainless steel 304', 'Stainless steel 316', 'Mild steel', 'Brass', 'POM (acetal)', 'Nylon'],
+    materials: [
+      'Aluminum 6061',
+      'Aluminum 7075',
+      'Stainless steel 304',
+      'Stainless steel 316',
+      'Mild steel',
+      'Brass',
+      'POM (acetal)',
+      'Nylon',
+    ],
     finishes: ['As machined', 'Bead blasted', 'Anodized', 'Hard anodized', 'Powder coated', 'Plated'],
     processes: ['3-axis milling', '5-axis milling', 'Turning', 'Grinding and polishing', 'Threads and inserts'],
     bestFor: 'Metal prototypes, precision parts, fixtures and mold inserts.',
     files: 'STEP or IGES preferred. STL and native CAD are accepted for review. Add a PDF drawing for tolerances and threads.',
     tips: [
-      { title: 'Send a drawing for tight tolerances', text: 'A 3D model gives the shape; a drawing tells us which faces and holes matter. Only call out tight tolerances where the part needs them.' },
-      { title: 'Round inside corners', text: 'Cutters are round, so inside corners always have a radius. A slightly larger radius machines faster and costs less.' },
-      { title: 'Keep pockets shallow', text: 'Deep, narrow pockets need long tools that cut slowly. Where you can, keep pocket depth modest compared with its width.' },
+      {
+        title: 'Send a drawing for tight tolerances',
+        text: 'A 3D model gives the shape; a drawing tells us which faces and holes matter. Only call out tight tolerances where the part needs them.',
+      },
+      {
+        title: 'Round inside corners',
+        text: 'Cutters are round, so inside corners always have a radius. A slightly larger radius machines faster and costs less.',
+      },
+      {
+        title: 'Keep pockets shallow',
+        text: 'Deep, narrow pockets need long tools that cut slowly. Where you can, keep pocket depth modest compared with its width.',
+      },
       { title: 'Name the threads', text: 'Model threaded holes at tap-drill size and list the thread on your drawing or in the notes.' },
     ],
     faq: [
-      { q: 'Why is CNC priced by an engineer and not instantly?', a: 'Machining cost depends on setups, fixturing, tool reach and tolerances that a model alone does not show. An engineer checks each part so the price you approve is one we can hold.' },
-      { q: 'How fast do I get a quotation?', a: 'We respond to every enquiry within 24 hours. If something in the design needs a decision, the engineer asks first, on your job page.' },
-      { q: 'Can I order a single part?', a: 'Yes. There is no minimum order. The best-fit range of 1 to 5,000 is where machining usually gives the best price per part.' },
+      {
+        q: 'Why is CNC priced by an engineer and not instantly?',
+        a: 'Machining cost depends on setups, fixturing, tool reach and tolerances that a model alone does not show. An engineer checks each part so the price you approve is one we can hold.',
+      },
+      {
+        q: 'How fast do I get a quotation?',
+        a: 'We respond to every enquiry within 24 hours. If something in the design needs a decision, the engineer asks first, on your job page.',
+      },
+      {
+        q: 'Can I order a single part?',
+        a: 'Yes. There is no minimum order. The best-fit range of 1 to 5,000 is where machining usually gives the best price per part.',
+      },
       { q: 'Do you sign an NDA?', a: 'Yes. Tick "NDA wanted" on any request and we send one before the engineer opens your files.' },
     ],
   },
@@ -117,7 +144,8 @@ export const SERVICES: ServiceContent[] = [
     lead: 'Upload an STL, OBJ, 3MF or STEP file. We measure it in seconds and price it from the process, material and finish you choose. Clean files get an instant quote you can approve straight away.',
     meta: {
       title: '3D Printing Service: Instant Online Quote | CADLETE Mfg',
-      description: 'FDM, SLA and MJF 3D printing with instant online pricing. Upload STL, OBJ, 3MF or STEP files and order prototypes and short runs.',
+      description:
+        'FDM, SLA and MJF 3D printing with instant online pricing. Upload STL, OBJ, 3MF or STEP files and order prototypes and short runs.',
     },
     hero: img('3d-printing', 'additive-manufacturing', '3D-printed prototype of a transport box'),
     gallery: [
@@ -138,13 +166,25 @@ export const SERVICES: ServiceContent[] = [
     bestFor: 'Prototypes, fit checks, jigs and short runs before tooling.',
     files: 'STL, OBJ and 3MF are priced instantly. STEP and IGES are measured and priced. Native CAD is accepted for engineer review.',
     tips: [
-      { title: 'Check your units', text: 'STL files carry no units. We show the measured size so you can confirm millimeters or inches before you order.' },
+      {
+        title: 'Check your units',
+        text: 'STL files carry no units. We show the measured size so you can confirm millimeters or inches before you order.',
+      },
       { title: 'Close the model', text: 'A watertight mesh gives a reliable volume and price. Open or broken meshes go to an engineer.' },
-      { title: 'Pick the process for the job', text: 'FDM is economical for larger, functional parts; SLA gives fine detail and smooth surfaces; MJF nylon is tough and needs no supports.' },
+      {
+        title: 'Pick the process for the job',
+        text: 'FDM is economical for larger, functional parts; SLA gives fine detail and smooth surfaces; MJF nylon is tough and needs no supports.',
+      },
     ],
     faq: [
-      { q: 'Is the instant price final?', a: 'Yes, when it is labeled "Instant quote". If something needs a check (units, file issues, a large order), we show a labeled estimate instead and an engineer confirms it.' },
-      { q: 'Which file should I upload?', a: 'An STL, OBJ or 3MF exported in millimeters is the fastest route to an instant price. STEP works too.' },
+      {
+        q: 'Is the instant price final?',
+        a: 'Yes, when it is labeled "Instant quote". If something needs a check (units, file issues, a large order), we show a labeled estimate instead and an engineer confirms it.',
+      },
+      {
+        q: 'Which file should I upload?',
+        a: 'An STL, OBJ or 3MF exported in millimeters is the fastest route to an instant price. STEP works too.',
+      },
       { q: 'Can you print large parts?', a: 'Yes. Parts larger than the build volume are printed in sections and joined.' },
     ],
   },
@@ -175,19 +215,39 @@ export const SERVICES: ServiceContent[] = [
       { label: 'First samples', value: '7 to 10 working days' },
       { label: 'Production', value: '2 to 3 weeks' },
     ],
-    materials: ['Mild steel (CRCA)', 'Galvanized steel', 'Stainless steel 304', 'Aluminum 5052', 'Aluminum 6061', 'Aluminum 3003', 'Aluminum 1100'],
+    materials: [
+      'Mild steel (CRCA)',
+      'Galvanized steel',
+      'Stainless steel 304',
+      'Aluminum 5052',
+      'Aluminum 6061',
+      'Aluminum 3003',
+      'Aluminum 1100',
+    ],
     finishes: ['Powder coat', 'Zinc plating', 'Brushed', 'PVD coating'],
     processes: ['Laser cutting', 'CNC bending', 'Welding', 'PEM hardware insertion', 'Tapping and countersinking'],
     bestFor: 'Enclosures, brackets, frames and panels.',
     files: 'STEP for bent parts (we unfold it), DXF for flat patterns. DWG and native CAD are accepted for review.',
     tips: [
       { title: 'One thickness per part', text: 'A bent part is made from one sheet, so model it with a single, constant thickness.' },
-      { title: 'Keep holes away from bends', text: 'Holes too close to a bend line stretch when the part is formed. Leave some distance or add a relief.' },
-      { title: 'Use standard hardware', text: 'Self-clinching nuts, studs and standoffs are faster and stronger than welding small threaded parts.' },
+      {
+        title: 'Keep holes away from bends',
+        text: 'Holes too close to a bend line stretch when the part is formed. Leave some distance or add a relief.',
+      },
+      {
+        title: 'Use standard hardware',
+        text: 'Self-clinching nuts, studs and standoffs are faster and stronger than welding small threaded parts.',
+      },
     ],
     faq: [
-      { q: 'Do you need a flat pattern?', a: 'No. Send the 3D model and we unfold it. If you have a flat pattern you trust, attach it too.' },
-      { q: 'Can you weld and paint the parts?', a: 'Yes. Welding, powder coating, zinc plating, brushing and PVD are quoted as part of the same order.' },
+      {
+        q: 'Do you need a flat pattern?',
+        a: 'No. Send the 3D model and we unfold it. If you have a flat pattern you trust, attach it too.',
+      },
+      {
+        q: 'Can you weld and paint the parts?',
+        a: 'Yes. Welding, powder coating, zinc plating, brushing and PVD are quoted as part of the same order.',
+      },
       { q: 'Is there a minimum order?', a: 'No. One part is fine; the best-fit range is 1 to 10,000.' },
     ],
   },
@@ -222,12 +282,24 @@ export const SERVICES: ServiceContent[] = [
     files: 'DXF in millimeters is priced instantly. DWG is accepted for review.',
     tips: [
       { title: 'Close every outline', text: 'Open contours cannot be cut cleanly. Join every outline and remove duplicate lines.' },
-      { title: 'One part per file', text: 'Put one part in each DXF, drawn at 1:1, with no title block or dimensions on the cutting layer.' },
-      { title: 'Mind small holes', text: 'Holes much smaller than the sheet thickness may not cut cleanly. If you need them, ask an engineer.' },
+      {
+        title: 'One part per file',
+        text: 'Put one part in each DXF, drawn at 1:1, with no title block or dimensions on the cutting layer.',
+      },
+      {
+        title: 'Mind small holes',
+        text: 'Holes much smaller than the sheet thickness may not cut cleanly. If you need them, ask an engineer.',
+      },
     ],
     faq: [
-      { q: 'What makes a laser part go to an engineer?', a: 'Bend lines, unclear units, open outlines or an order above the instant limit. You still see an estimate, and the engineer confirms it.' },
-      { q: 'Can you bend my laser-cut parts?', a: 'Yes. Choose Sheet metal fabrication, or tick that your part has bends, and our sheet metal team quotes the whole part.' },
+      {
+        q: 'What makes a laser part go to an engineer?',
+        a: 'Bend lines, unclear units, open outlines or an order above the instant limit. You still see an estimate, and the engineer confirms it.',
+      },
+      {
+        q: 'Can you bend my laser-cut parts?',
+        a: 'Yes. Choose Sheet metal fabrication, or tick that your part has bends, and our sheet metal team quotes the whole part.',
+      },
     ],
   },
   {
@@ -259,20 +331,44 @@ export const SERVICES: ServiceContent[] = [
     ],
     materials: ['ABS', 'PP', 'PC', 'PC/ABS', 'Nylon PA6 and PA66', 'POM', 'TPE and TPU', 'Silicone'],
     finishes: ['Polished (SPI A/B)', 'Matte (SPI C/D)', 'Textured'],
-    processes: ['Aluminum bridge molds', 'Steel production molds', '1 to 8 cavities and family molds', 'Overmolding and threaded inserts', 'Pad printing, ultrasonic welding and assembly'],
+    processes: [
+      'Aluminum bridge molds',
+      'Steel production molds',
+      '1 to 8 cavities and family molds',
+      'Overmolding and threaded inserts',
+      'Pad printing, ultrasonic welding and assembly',
+    ],
     bestFor: 'Repeatable plastic parts from a few hundred to many thousands a year.',
     files: 'STEP or IGES preferred; STL and native CAD accepted. Add a drawing for critical dimensions and cosmetic surfaces.',
     tips: [
       { title: 'Keep walls even', text: 'Uniform wall thickness cools evenly and avoids sink marks and warping.' },
-      { title: 'Add draft', text: 'A small draft angle on walls in the direction the mold opens lets the part release cleanly, especially on textured faces.' },
-      { title: 'Tell us your volume', text: 'Yearly volume decides the mold: aluminum bridge tooling for early runs, hardened steel for long production.' },
+      {
+        title: 'Add draft',
+        text: 'A small draft angle on walls in the direction the mold opens lets the part release cleanly, especially on textured faces.',
+      },
+      {
+        title: 'Tell us your volume',
+        text: 'Yearly volume decides the mold: aluminum bridge tooling for early runs, hardened steel for long production.',
+      },
       { title: 'Vacuum casting first?', text: 'For 10 to 25 production-like parts before you commit to a mold, consider vacuum casting.' },
     ],
     faq: [
-      { q: 'Who owns the mold?', a: 'You do, from day one. Each mold has a passport in your account with photos, steel, cavities, shot count and its history, and you can ask to move it.' },
-      { q: 'How are tooling and parts priced?', a: 'Separately. The quotation shows the mold as a one-time tooling line and the parts with quantity breaks.' },
-      { q: 'Do I see samples before production?', a: 'Yes. You see the first parts on video, then approve physical samples before any production run.' },
-      { q: 'What if I already have a mold?', a: 'Choose "Parts from a mold I already have" on the request and describe it. An engineer checks it before we quote.' },
+      {
+        q: 'Who owns the mold?',
+        a: 'You do, from day one. Each mold has a passport in your account with photos, steel, cavities, shot count and its history, and you can ask to move it.',
+      },
+      {
+        q: 'How are tooling and parts priced?',
+        a: 'Separately. The quotation shows the mold as a one-time tooling line and the parts with quantity breaks.',
+      },
+      {
+        q: 'Do I see samples before production?',
+        a: 'Yes. You see the first parts on video, then approve physical samples before any production run.',
+      },
+      {
+        q: 'What if I already have a mold?',
+        a: 'Choose "Parts from a mold I already have" on the request and describe it. An engineer checks it before we quote.',
+      },
     ],
   },
   {
@@ -303,11 +399,20 @@ export const SERVICES: ServiceContent[] = [
     bestFor: 'Small batches for testing, trade shows and pilot customers.',
     files: 'STL, STEP or IGES; native CAD accepted for review.',
     tips: [
-      { title: 'Design as if for molding', text: 'Draft and even walls help here too, and make the move to injection molding easier later.' },
-      { title: 'Plan the batch', text: 'Each silicone mold makes a limited number of parts. Tell us the total you need so we plan the molds.' },
+      {
+        title: 'Design as if for molding',
+        text: 'Draft and even walls help here too, and make the move to injection molding easier later.',
+      },
+      {
+        title: 'Plan the batch',
+        text: 'Each silicone mold makes a limited number of parts. Tell us the total you need so we plan the molds.',
+      },
     ],
     faq: [
-      { q: 'When should I choose vacuum casting?', a: 'When you need 10 to 25 parts that look and behave like molded plastic, without paying for a production mold yet.' },
+      {
+        q: 'When should I choose vacuum casting?',
+        a: 'When you need 10 to 25 parts that look and behave like molded plastic, without paying for a production mold yet.',
+      },
       { q: 'Can parts be colored?', a: 'Yes. Name the color, or a reference, on the request.' },
     ],
   },
@@ -349,7 +454,10 @@ export const SERVICES: ServiceContent[] = [
     ],
     faq: [
       { q: 'Who owns the die?', a: 'You do, and it has a passport in your account like every mold we build.' },
-      { q: 'Is there a minimum quantity?', a: 'Die casting is best from about 1,000 parts. Below that, ask us: an engineer may suggest machining or a different casting route.' },
+      {
+        q: 'Is there a minimum quantity?',
+        a: 'Die casting is best from about 1,000 parts. Below that, ask us: an engineer may suggest machining or a different casting route.',
+      },
     ],
   },
   {
@@ -363,7 +471,8 @@ export const SERVICES: ServiceContent[] = [
     lead: 'Type your board size, layers and quantity for an estimate, or upload a Gerber ZIP: we read the size and layer count from the files, you confirm them, and clean boards get an instant quote.',
     meta: {
       title: 'PCB Fabrication: Instant Online PCB Quote | CADLETE Mfg',
-      description: 'Order custom printed circuit boards online. FR-4, 1 to 6 layers, HASL, ENIG or OSP. Upload Gerbers for an instant PCB quote.',
+      description:
+        'Order custom printed circuit boards online. FR-4, 1 to 6 layers, HASL, ENIG or OSP. Upload Gerbers for an instant PCB quote.',
     },
     hero: img('pcb-fabrication', 'pcb-fabrication', 'Fabricated printed circuit boards'),
     gallery: [
@@ -381,17 +490,31 @@ export const SERVICES: ServiceContent[] = [
     ],
     materials: ['FR-4'],
     finishes: ['Lead-free HASL', 'ENIG', 'OSP'],
-    processes: ['Thickness 0.8 to 2.0 mm (0.4 to 3.2 mm on request)', 'Copper 1 to 2 oz (up to 4 oz on request)', 'Smallest drill 0.3 mm (0.2 mm on request)', 'Electrical test'],
+    processes: [
+      'Thickness 0.8 to 2.0 mm (0.4 to 3.2 mm on request)',
+      'Copper 1 to 2 oz (up to 4 oz on request)',
+      'Smallest drill 0.3 mm (0.2 mm on request)',
+      'Electrical test',
+    ],
     bestFor: 'Prototype boards and production runs.',
     files: 'Gerber ZIP (RS-274X with drill files) is priced instantly. Single Gerber layers and Excellon files are accepted for review.',
     tips: [
-      { title: 'Include an outline layer', text: 'A board outline lets us read the exact size. Without it, the size is confirmed by an engineer.' },
+      {
+        title: 'Include an outline layer',
+        text: 'A board outline lets us read the exact size. Without it, the size is confirmed by an engineer.',
+      },
       { title: 'Zip the whole set', text: 'Put every copper, mask, silkscreen, outline and drill file in one ZIP.' },
       { title: 'Preview first', text: 'Open your ZIP in our free Gerber viewer to check the layers before you order.' },
     ],
     faq: [
-      { q: 'Can I get a price without Gerber files?', a: 'Yes: type your specifications for an estimate. The firm price comes once we check your Gerbers.' },
-      { q: 'What if my Gerbers show a different size or layer count?', a: 'We never price a board you did not mean to order. If your files and your choices differ, an engineer confirms the details with you.' },
+      {
+        q: 'Can I get a price without Gerber files?',
+        a: 'Yes: type your specifications for an estimate. The firm price comes once we check your Gerbers.',
+      },
+      {
+        q: 'What if my Gerbers show a different size or layer count?',
+        a: 'We never price a board you did not mean to order. If your files and your choices differ, an engineer confirms the details with you.',
+      },
       { q: 'Do you assemble boards too?', a: 'Yes. See PCB assembly, or start a box build request for a finished product.' },
     ],
   },
@@ -406,7 +529,8 @@ export const SERVICES: ServiceContent[] = [
     lead: 'Send your Gerbers and BOM. Our electronics team reviews the BOM, sources the parts or uses yours, assembles, inspects, loads firmware and tests, and sends a quotation for the whole job.',
     meta: {
       title: 'PCB Assembly Service (PCBA): Turnkey & Consigned | CADLETE Mfg',
-      description: 'SMT and through-hole PCB assembly with component sourcing, AOI, firmware programming and functional testing. Upload Gerbers and BOM for a quote.',
+      description:
+        'SMT and through-hole PCB assembly with component sourcing, AOI, firmware programming and functional testing. Upload Gerbers and BOM for a quote.',
     },
     hero: img('pcb-assembly', 'saffranova-power-board-assembled', 'An assembled power board'),
     gallery: [
@@ -431,7 +555,10 @@ export const SERVICES: ServiceContent[] = [
       { title: 'Mark alternates', text: 'Say which parts may be substituted. It protects lead time when a part is short.' },
     ],
     faq: [
-      { q: 'Can you make the bare boards too?', a: 'Yes. Choose "CADLETE makes them" for bare boards and we fabricate and assemble in one order.' },
+      {
+        q: 'Can you make the bare boards too?',
+        a: 'Yes. Choose "CADLETE makes them" for bare boards and we fabricate and assemble in one order.',
+      },
       { q: 'Do you test the boards?', a: 'Every board is inspected. Functional testing is added when you choose it, to your test plan.' },
     ],
   },
@@ -446,7 +573,8 @@ export const SERVICES: ServiceContent[] = [
     lead: 'Tell us what goes into the box: boards, enclosure, cable harnesses, firmware, testing, packaging and fulfillment. One team builds, tests and ships the finished product.',
     meta: {
       title: 'Box Build & Electromechanical Assembly | CADLETE Mfg',
-      description: 'Box build assembly: PCBA, enclosures, cable harnesses, firmware loading, functional test, packaging and fulfillment from one unit.',
+      description:
+        'Box build assembly: PCBA, enclosures, cable harnesses, firmware loading, functional test, packaging and fulfillment from one unit.',
     },
     hero: img('box-build', 'box-build-assembly', 'An assembled electronic product'),
     gallery: [
@@ -467,7 +595,10 @@ export const SERVICES: ServiceContent[] = [
     files: 'Anything that describes the product: STEP, Gerber ZIP, BOM, drawings, photos. A file is optional; you can describe it.',
     tips: [{ title: 'Share your test plan', text: 'Tell us what a good unit must do. We build the test around it.' }],
     faq: [
-      { q: 'Can I start with a description only?', a: 'Yes. Box build requests can start from a description; an engineer follows up with questions.' },
+      {
+        q: 'Can I start with a description only?',
+        a: 'Yes. Box build requests can start from a description; an engineer follows up with questions.',
+      },
       { q: 'Do you ship to my customers?', a: 'Tell us on the request. Packaging and fulfillment can be part of the quotation.' },
     ],
   },
@@ -482,7 +613,8 @@ export const SERVICES: ServiceContent[] = [
     lead: 'Pick a box style, give us the inside size and quantity, attach your artwork if you have it, and choose printing and inserts. We send a quotation and a sample before the run.',
     meta: {
       title: 'Custom Packaging Boxes: Mailers, Rigid Boxes, Inserts | CADLETE Mfg',
-      description: 'Custom printed mailer boxes, rigid two-piece boxes, folding cartons, sleeves and foam or pulp inserts. Request a packaging quote online.',
+      description:
+        'Custom printed mailer boxes, rigid two-piece boxes, folding cartons, sleeves and foam or pulp inserts. Request a packaging quote online.',
     },
     hero: img('packaging', 'packaging-boxes', 'Custom printed product packaging'),
     gallery: [

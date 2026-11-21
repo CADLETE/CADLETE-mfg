@@ -1,0 +1,8 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { PortalGerberViewer } from '../../../features/tools/PortalTools';
+---
+
+<Base title="Gerber viewer">
+  <PortalGerberViewer client:only="react" />
+</Base>

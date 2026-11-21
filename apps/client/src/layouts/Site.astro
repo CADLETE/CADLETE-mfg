@@ -19,7 +19,13 @@ interface Props {
   /** Structured data for the page (JSON-LD objects). */
   schema?: object[];
 }
-const { title, description, noindex = false, image = '/images/injection-molding/air-purifier-production-batch.webp', schema = [] } = Astro.props;
+const {
+  title,
+  description,
+  noindex = false,
+  image = '/images/injection-molding/air-purifier-production-batch.webp',
+  schema = [],
+} = Astro.props;
 const path = Astro.url.pathname;
 const canonical = `${SITE_URL}${path}`;
 const org = {
@@ -59,8 +65,9 @@ const org = {
     <a
       href="#main"
       class="sr-only z-[60] rounded-md bg-brand-black px-4 py-2 font-inter text-sm text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
-      >Skip to content</a
     >
+      Skip to content
+    </a>
     <Header path={path} />
     <main id="main">
       <slot />

@@ -19,10 +19,17 @@ export default tseslint.config(
       'apps/api/storage/**',
       'apps/api/storage-test/**',
       'apps/api/tests/fixtures/**',
+      // Third-party browser builds copied from node_modules (apps/client/scripts/copy-vendor.mjs).
+      'apps/client/public/vendor/**',
     ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    // Classic web workers served as static files.
+    files: ['apps/client/public/workers/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.worker, occtimportjs: 'readonly' } },
+  },
   {
     rules: {
       // API responses are typed loosely in several screens; tightening them is tracked work.

@@ -1,0 +1,132 @@
+---
+import Site from '../../layouts/Site.astro';
+import Label from '../../components/site/Label.astro';
+import Glyph from '../../components/site/Glyph.astro';
+import CtaBand from '../../components/site/CtaBand.astro';
+import { FAMILIES, SERVICES } from '../../content/services';
+import { DESIGN_URL } from '../../lib/site';
+
+const stages = [
+  {
+    title: 'Prototype',
+    text: 'One to a few dozen parts to test form, fit and function.',
+    slugs: ['3d-printing', 'cnc-machining', 'laser-cutting', 'vacuum-casting', 'pcb-fabrication', 'pcb-assembly'],
+  },
+  {
+    title: 'Low volume',
+    text: 'Pilot runs and first customers, often before hard tooling.',
+    slugs: [
+      'cnc-machining',
+      'sheet-metal-fabrication',
+      'vacuum-casting',
+      'injection-molding',
+      'laser-cutting',
+      'pcb-fabrication',
+      'pcb-assembly',
+    ],
+  },
+  {
+    title: 'Production',
+    text: 'Repeatable volume with tooling you own, inspection and packing.',
+    slugs: ['injection-molding', 'die-casting', 'sheet-metal-fabrication', 'cnc-machining', 'pcb-assembly', 'box-build', 'packaging'],
+  },
+];
+const name = (slug: string) => SERVICES.find((s) => s.slug === slug)!.short;
+---
+
+<Site
+  title="Manufacturing Services: CNC, 3D Printing, Molding, Casting, PCBs | CADLETE Mfg"
+  description="Every manufacturing service at CADLETE Mfg: CNC machining, 3D printing, sheet metal, laser cutting, injection molding, vacuum and die casting, PCB fabrication and assembly, box build and packaging."
+>
+  <section class="bg-white">
+    <div class="mx-auto max-w-[1240px] px-4 pb-12 pt-10 sm:px-6">
+      <Label>Services</Label>
+      <h1 class="mt-3 max-w-3xl font-poppins text-[34px] font-extrabold leading-[1.08] tracking-[-1px] text-brand-black md:text-[44px] md:tracking-[-1.5px]">
+        Manufacturing services, from one prototype to production
+      </h1>
+      <p class="mt-4 max-w-2xl font-inter text-[16px] leading-relaxed text-brand-body">
+        One request is one service. A product that needs molded parts, a PCB assembly and a box build is three requests in one project, all
+        in your account. Not sure which process fits? Choose <strong>Not sure</strong> on the request and an engineer recommends one.
+      </p>
+    </div>
+  </section>
+
+  {FAMILIES.map((f, i) => (
+    <section class={i % 2 === 0 ? 'bg-brand-surface' : 'bg-white'}>
+      <div class="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+        <h2 class="font-poppins text-[24px] font-extrabold tracking-[-0.5px] text-brand-black">{f.name}</h2>
+        <p class="mt-1 font-inter text-[14px] text-brand-muted">{f.blurb}</p>
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+          {SERVICES.filter((s) => s.family === f.key).map((s) => (
+            <a href={`/${s.slug}/`} class="group flex gap-5 rounded-2xl border border-brand-border bg-white p-5 hover:border-brand-black">
+              {s.hero ? (
+                <img src={s.hero.src} alt="" loading="lazy" decoding="async" class="h-24 w-32 shrink-0 rounded-xl object-cover" />
+              ) : (
+                <span class="flex h-24 w-32 shrink-0 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
+                  <Glyph name={s.slug} class="h-10 w-10" stroke={1.3} />
+                </span>
+              )}
+              <span class="min-w-0">
+                <span class="flex flex-wrap items-center gap-2">
+                  <span class="font-poppins text-[17px] font-bold text-brand-black">{s.name}</span>
+                  <span
+                    class:list={[
+                      'rounded-full px-2 py-0.5 font-inter text-[10px] font-bold uppercase tracking-[0.08em]',
+                      s.quoting === 'instant' ? 'bg-brand-red text-white' : 'bg-brand-surface-2 text-brand-muted',
+                    ]}
+                  >
+                    {s.quoting === 'instant' ? 'Instant price' : 'Engineer quote'}
+                  </span>
+                </span>
+                <span class="mt-1.5 block font-inter text-[13.5px] leading-relaxed text-brand-muted">{s.tagline}</span>
+                <span class="mt-2 block font-inter text-[12.5px] text-brand-hint">{s.materials.slice(0, 5).join(' · ')}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="bg-brand-black text-white">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <Label dark>Where are you now?</Label>
+      <h2 class="mt-3 font-poppins text-[26px] font-extrabold leading-tight tracking-[-1px] md:text-[30px]">
+        The usual fit for each stage
+      </h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        {stages.map((st) => (
+          <div class="rounded-2xl border border-white/10 p-6">
+            <h3 class="font-poppins text-[17px] font-bold">{st.title}</h3>
+            <p class="mt-1.5 font-inter text-[13.5px] leading-relaxed text-white/60">{st.text}</p>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {st.slugs.map((slug) => (
+                <li>
+                  <a
+                    href={`/${slug}/`}
+                    class="inline-flex rounded-full bg-white/10 px-3 py-1.5 font-inter text-[12.5px] font-semibold text-white hover:bg-brand-red"
+                  >
+                    {name(slug)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="mt-8 font-inter text-[14px] text-white/60">
+        Still at the idea or sketch stage?{' '}
+        <a href="/design-services/" class="font-semibold text-white underline underline-offset-2">
+          Design help
+        </a>{' '}
+        from CADLETE Designs, or visit{' '}
+        <a href={DESIGN_URL} rel="noopener" class="font-semibold text-white underline underline-offset-2">
+          cadletedesigns.com
+        </a>
+        .
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Site>

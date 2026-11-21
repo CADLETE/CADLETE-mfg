@@ -107,7 +107,10 @@ export function catalogRoutes(ctx: AppContext, pricingLimiter: RequestHandler) {
     const rules = row?.isActive ? await loadActiveRules(ctx.db, row.id, ctx.config.ALLOW_DEMO_PRICING) : null;
     const params = rules ? module.paramsSchema.safeParse(rules.params) : null;
     if (!rules || !params?.success) {
-      res.json({ state: 'unavailable', reason: 'Price estimates are not available right now. Upload your files and an engineer will price them.' });
+      res.json({
+        state: 'unavailable',
+        reason: 'Price estimates are not available right now. Upload your files and an engineer will price them.',
+      });
       return;
     }
     const settings = await loadCommercialSettings(ctx.db);

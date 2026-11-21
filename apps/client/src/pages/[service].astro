@@ -1,0 +1,312 @@
+---
+/**
+ * One page per service line (/cnc-machining/, /pcb-fabrication/, ...), built
+ * from content/services.ts. The quote bar on the page opens on this service.
+ */
+import type { GetStaticPaths } from 'astro';
+import Site from '../layouts/Site.astro';
+import Label from '../components/site/Label.astro';
+import Glyph from '../components/site/Glyph.astro';
+import Faq from '../components/site/Faq.astro';
+import CtaBand from '../components/site/CtaBand.astro';
+import QuoteBar from '../features/storefront/QuoteBar';
+import { FAMILIES, QUOTE_TABS, SERVICE_BY_SLUG, SERVICES, type ServiceContent } from '../content/services';
+import { SITE_URL } from '../lib/site';
+
+export const getStaticPaths = (() => SERVICES.map((s) => ({ params: { service: s.slug }, props: { s } }))) satisfies GetStaticPaths;
+
+const { s } = Astro.props as { s: ServiceContent };
+const family = FAMILIES.find((f) => f.key === s.family)!;
+const related = SERVICES.filter((x) => x.family === s.family && x.slug !== s.slug)
+  .concat(SERVICES.filter((x) => x.family !== s.family && x.quoting === s.quoting && x.slug !== s.slug))
+  .slice(0, 3);
+const tabs = QUOTE_TABS.map((slug) => {
+  const x = SERVICE_BY_SLUG[slug]!;
+  return {
+    slug,
+    short: x.short,
+    quoting: x.quoting,
+    files: x.files,
+    figures: x.figures.filter((f) => /tolerance|quantity|samples|size|thickness/i.test(f.label)).slice(0, 3),
+  };
+});
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: s.name,
+    serviceType: s.name,
+    description: s.meta.description,
+    provider: { '@type': 'Organization', name: 'CADLETE Mfg', url: SITE_URL },
+    areaServed: 'Worldwide',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/services/` },
+      { '@type': 'ListItem', position: 3, name: s.name, item: `${SITE_URL}/${s.slug}/` },
+    ],
+  },
+];
+const lists = [
+  { title: s.family === 'electronics' && s.slug !== 'pcb-fabrication' ? 'Options' : 'Materials', items: s.materials },
+  { title: s.slug === 'pcb-assembly' ? 'Inspection and test' : 'Finishes', items: s.finishes },
+  { title: 'Processes and extras', items: s.processes },
+].filter((l) => l.items.length > 0);
+---
+
+<Site title={s.meta.title} description={s.meta.description} image={s.hero?.src} schema={schema}>
+  <!-- Hero -->
+  <section class="bg-white">
+    <div class="mx-auto grid max-w-[1240px] items-center gap-10 px-4 pb-12 pt-8 sm:px-6 md:pb-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <div>
+        <nav aria-label="Breadcrumb" class="mb-6 font-inter text-[12.5px] text-brand-hint">
+          <a href="/" class="hover:text-brand-black">
+            Home
+          </a>
+          <span class="mx-1.5">/</span>
+          <a href="/services/" class="hover:text-brand-black">
+            Services
+          </a>
+          <span class="mx-1.5">/</span>
+          <span class="text-brand-black">{s.short}</span>
+        </nav>
+        <Label>{family.name}</Label>
+        <h1 class="mt-3 font-poppins text-[34px] font-extrabold leading-[1.08] tracking-[-1px] text-brand-black md:text-[44px] md:tracking-[-1.5px]">
+          {s.h1}
+        </h1>
+        <p class="mt-4 max-w-xl font-inter text-[16px] leading-relaxed text-brand-body md:text-[17px]">{s.lead}</p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href={`/quote/?service=${s.slug}`}
+            class="inline-flex items-center gap-2 rounded-md bg-brand-red px-6 py-3.5 font-poppins text-[14px] font-bold text-white hover:bg-brand-red-hover"
+          >
+            <Glyph name="upload" class="h-4 w-4" stroke={2} />
+            {s.quoting === 'instant' ? 'Get an instant price' : 'Get a quote'}
+          </a>
+          <a
+            href="#quote"
+            class="inline-flex items-center gap-2 rounded-md border border-brand-border px-5 py-3.5 font-poppins text-[14px] font-bold text-brand-black hover:border-brand-black"
+          >
+            {s.slug === 'pcb-fabrication' ? 'Price my board' : 'See what we ask'}
+          </a>
+        </div>
+        <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-2 font-inter text-[13px] text-brand-muted">
+          <li class="flex items-center gap-2">
+            <Glyph name={s.quoting === 'instant' ? 'receipt' : 'clock'} class="h-4 w-4 text-brand-red" />
+            {s.quoting === 'instant' ? 'Instant price from your file' : 'Engineer quotation within 24 hours'}
+          </li>
+          <li class="flex items-center gap-2">
+            <Glyph name="lock" class="h-4 w-4 text-brand-red" /> Private files, NDA on request
+          </li>
+          <li class="flex items-center gap-2">
+            <Glyph name="check" class="h-4 w-4 text-brand-red" /> No minimum order
+          </li>
+        </ul>
+      </div>
+      <div class="relative">
+        {s.hero ? (
+          <img
+            src={s.hero.src}
+            alt={s.hero.alt}
+            class="aspect-[4/3] w-full rounded-3xl object-cover"
+            fetchpriority="high"
+            decoding="async"
+          />
+        ) : (
+          <div class="flex aspect-[4/3] w-full items-center justify-center rounded-3xl bg-brand-red-light text-brand-red">
+            <Glyph name={s.slug} class="h-28 w-28" stroke={1} />
+          </div>
+        )}
+        <div class="absolute -bottom-5 left-5 right-5 hidden rounded-2xl border border-brand-border bg-white p-4 shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)] sm:block md:left-auto md:w-[300px]">
+          <p class="font-inter text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-hint">Best for</p>
+          <p class="mt-1 font-inter text-[14px] leading-snug text-brand-black">{s.bestFor}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- At a glance -->
+  <section class="bg-brand-surface">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 md:py-16">
+      <Label>At a glance</Label>
+      <h2 class="mt-3 font-poppins text-[28px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[32px]">
+        {s.short} capabilities
+      </h2>
+      <dl class="mt-8 grid gap-px overflow-hidden rounded-2xl border border-brand-border bg-brand-border sm:grid-cols-2 lg:grid-cols-3">
+        {s.figures.map((f) => (
+          <div class="bg-white p-5">
+            <dt class="font-inter text-[11.5px] font-semibold uppercase tracking-[0.08em] text-brand-hint">{f.label}</dt>
+            <dd class="mt-1.5 font-poppins text-[16px] font-semibold leading-snug text-brand-black">{f.value}</dd>
+          </div>
+        ))}
+        {
+          /* Fills the last row of the grid (2 columns from sm, 3 from lg) so no empty cell shows. */
+          (s.figures.length % 2 === 1 || s.figures.length % 3 !== 0) && (
+            <a
+              href={`/quote/?service=${s.slug}`}
+              class:list={[
+                'hidden flex-col justify-center bg-brand-black p-5 text-white hover:bg-brand-dark-hover',
+                s.figures.length % 2 === 1 ? 'sm:flex' : 'sm:hidden',
+                s.figures.length % 3 === 0 ? 'lg:hidden' : s.figures.length % 3 === 1 ? 'lg:col-span-2 lg:flex' : 'lg:col-span-1 lg:flex',
+              ]}
+            >
+              <span class="font-inter text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white/50">
+                Need something outside these ranges?
+              </span>
+              <span class="mt-1.5 font-poppins text-[16px] font-semibold">Ask an engineer on your quote request</span>
+            </a>
+          )
+        }
+      </dl>
+      <p class="mt-3 font-inter text-[12.5px] text-brand-hint">
+        Typical ranges. Your quotation confirms the exact limits for your part. There is no minimum order.
+      </p>
+
+      <div class:list={['mt-10 grid gap-5', lists.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2']}>
+        {lists.map((l) => (
+          <div class="rounded-2xl border border-brand-border bg-white p-6">
+            <h3 class="font-poppins text-[16px] font-bold text-brand-black">{l.title}</h3>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {l.items.map((m) => (
+                <li class="rounded-full bg-brand-red-light px-3 py-1.5 font-inter text-[12.5px] font-semibold text-brand-red">{m}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="mt-4 font-inter text-[13px] text-brand-muted">
+        Material or finish not listed? Choose <strong class="text-brand-black">Other</strong> or{' '}
+        <strong class="text-brand-black">Not sure</strong>
+        on your request and an engineer advises.
+      </p>
+    </div>
+  </section>
+
+  <!-- Quote this service -->
+  <section id="quote" class="scroll-mt-20 bg-brand-black">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 md:py-16">
+      <Label dark>Start here</Label>
+      <h2 class="mb-8 mt-3 font-poppins text-[28px] font-extrabold leading-tight tracking-[-1px] text-white md:text-[32px]">
+        {s.quoting === 'instant' ? `Get a ${s.short.toLowerCase()} price` : `Request a ${s.short.toLowerCase()} quote`}
+      </h2>
+      <QuoteBar client:visible tabs={tabs} initial={s.slug} />
+    </div>
+  </section>
+
+  <!-- How it is quoted, files -->
+  <section class="bg-white">
+    <div class="mx-auto grid max-w-[1240px] gap-10 px-4 py-14 sm:px-6 md:py-16 lg:grid-cols-2">
+      <div>
+        <Label>How your price is reached</Label>
+        <h2 class="mt-3 font-poppins text-[26px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[30px]">
+          {s.quoting === 'instant' ? 'Measured from your file, priced in seconds' : 'Reviewed by an engineer, priced to be held'}
+        </h2>
+        <ol class="mt-6 space-y-4">
+          {(s.quoting === 'instant'
+            ? [
+                'Upload your file. We measure it in the background while you choose the options.',
+                'Clean files with valid options get an instant quote with quantity breaks and a validity date.',
+                'If something needs a check (units, file issues, a large order), you see a labeled estimate and an engineer confirms it.',
+                'Approve the quotation and pay. Production starts after approval.',
+              ]
+            : [
+                'Upload your files and answer the few questions that decide the process.',
+                'An engineer reviews the part for manufacturability. If anything should change, you see it on your job page and decide.',
+                'You receive a quotation with clear lines (parts, tooling, finishing, inspection) and a PDF. We respond to every enquiry within 24 hours.',
+                'Approve it online and pay. You follow production, samples, inspection and shipping in your account.',
+              ]
+          ).map((t, i) => (
+            <li class="flex gap-4">
+              <span class="w-7 shrink-0 font-poppins text-[13px] font-extrabold text-brand-red">{String(i + 1).padStart(2, '0')}</span>
+              <span class="font-inter text-[15px] leading-relaxed text-brand-body">{t}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="rounded-2xl bg-brand-surface p-6 md:p-8">
+        <h3 class="flex items-center gap-2.5 font-poppins text-[16px] font-bold text-brand-black">
+          <Glyph name="doc" class="h-5 w-5 text-brand-red" /> Files we accept
+        </h3>
+        <p class="mt-3 font-inter text-[14.5px] leading-relaxed text-brand-body">{s.files}</p>
+        <a
+          href="/tools/cad-viewer/"
+          class="mt-4 inline-flex items-center gap-1.5 font-poppins text-[13px] font-bold text-brand-red hover:underline"
+        >
+          {s.family === 'electronics' ? 'Check your files in the free viewers' : 'Check your model in the free CAD viewer'}
+          <Glyph name="arrow" class="h-3.5 w-3.5" stroke={2} />
+        </a>
+        <h3 class="mt-8 font-poppins text-[16px] font-bold text-brand-black">Design tips</h3>
+        <ul class="mt-4 space-y-4">
+          {s.tips.map((t) => (
+            <li>
+              <p class="font-poppins text-[14px] font-semibold text-brand-black">{t.title}</p>
+              <p class="mt-1 font-inter text-[13.5px] leading-relaxed text-brand-muted">{t.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {s.gallery.length > 0 && (
+    <section class="bg-brand-surface">
+      <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 md:py-16">
+        <Label>Made by CADLETE</Label>
+        <h2 class="mt-3 font-poppins text-[26px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[30px]">
+          {s.short} parts from real projects
+        </h2>
+        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+          {s.gallery.map((p) => (
+            <figure class="overflow-hidden rounded-2xl bg-white">
+              <img src={p.src} alt={p.alt} loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover" />
+              <figcaption class="px-4 py-3 font-inter text-[13px] text-brand-muted">{p.alt}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  <section class="bg-white">
+    <div class="mx-auto max-w-[920px] px-4 py-14 sm:px-6 md:py-16">
+      <Label>Questions</Label>
+      <h2 class="mb-8 mt-3 font-poppins text-[26px] font-extrabold leading-tight tracking-[-1px] text-brand-black md:text-[30px]">
+        {s.short}: common questions
+      </h2>
+      <Faq items={s.faq} />
+    </div>
+  </section>
+
+  <!-- Related -->
+  <section class="bg-brand-surface">
+    <div class="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <h2 class="font-poppins text-[20px] font-bold text-brand-black">Often ordered with {s.short.toLowerCase()}</h2>
+      <div class="mt-5 grid gap-4 md:grid-cols-3">
+        {related.map((r) => (
+          <a
+            href={`/${r.slug}/`}
+            class="group flex items-start gap-4 rounded-2xl border border-brand-border bg-white p-5 hover:border-brand-black"
+          >
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
+              <Glyph name={r.slug} class="h-6 w-6" />
+            </span>
+            <span>
+              <span class="block font-poppins text-[15px] font-bold text-brand-black">{r.short}</span>
+              <span class="mt-1 block font-inter text-[13px] leading-relaxed text-brand-muted">{r.tagline}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title={s.quoting === 'instant' ? `See your ${s.short.toLowerCase()} price now` : `Send your ${s.short.toLowerCase()} files today`}
+    href={`/quote/?service=${s.slug}`}
+    label={s.quoting === 'instant' ? 'Get an instant price' : 'Get a quote'}
+  />
+</Site>
