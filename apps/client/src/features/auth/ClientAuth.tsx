@@ -10,6 +10,7 @@ const link = 'font-semibold text-brand-black underline underline-offset-2';
 export function ClientLogin() {
   return (
     <LoginForm
+      home="/dashboard/"
       eyebrow="Customer portal"
       title="Welcome back"
       sub="Sign in to get quotes, follow your jobs and reorder parts."
@@ -65,7 +66,7 @@ export function RegisterForm() {
     }
     void s.run(async () => {
       await api('/auth/register', { method: 'POST', body: parsed.data });
-      window.location.href = safeNext() ?? '/?welcome=1';
+      window.location.href = safeNext() ?? '/dashboard/?welcome=1';
     });
   };
 
@@ -252,7 +253,7 @@ export function VerifyEmail() {
       {state === 'ok' && (
         <Notice>
           Your email is confirmed. You can now approve quotes and place orders.{' '}
-          <a href="/" className="font-semibold underline underline-offset-2">
+          <a href="/dashboard/" className="font-semibold underline underline-offset-2">
             Go to your account
           </a>
         </Notice>

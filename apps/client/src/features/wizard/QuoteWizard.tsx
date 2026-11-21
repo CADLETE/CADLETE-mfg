@@ -18,49 +18,9 @@ import {
 } from './steps';
 import { visibleFields } from './ConfigForms';
 import ProjectPicker from './ProjectPicker';
-import { useMe } from '../frame';
+import { baseName, draftStore as store, isPart, processing, roleFor } from './parts';
+import { accountLinks, useQuoteViewer } from './viewer';
 
-const DRAFT_KEY = 'cadlete.quoteDraft.v1';
-const store = {
-  get: () => {
-    try {
-      return localStorage.getItem(DRAFT_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set: (id: string) => {
-    try {
-      localStorage.setItem(DRAFT_KEY, id);
-    } catch {
-      /* private mode: drafts just are not resumable */
-    }
-  },
-  clear: () => {
-    try {
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      /* ignore */
-    }
-  },
-};
-
-const PART_CATEGORIES = new Set(['mesh3d', 'brep3d', 'drawing2d', 'native_cad']);
-const isPart = (f: FileDto) =>
-  !!f.format &&
-  (f.format.key === 'gerber-zip' || (PART_CATEGORIES.has(f.format.category) && !['gerber-layer', 'excellon'].includes(f.format.key)));
-const roleFor = (f: FileDto) =>
-  f.format?.key === 'pdf'
-    ? 'drawing'
-    : f.format?.category === 'image'
-      ? 'photo'
-      : f.format?.category === 'electronics_data'
-        ? 'bom'
-        : f.format?.key === 'office-doc'
-          ? 'specification'
-          : 'other';
-const baseName = (n: string) => n.replace(/\.[^.]+$/, '').slice(0, 200) || 'Part';
-const processing = (f?: FileDto) => !!f && (f.status === 'QUEUED' || f.status === 'PROCESSING');
 let localKey = 0;
 const nextKey = () => `k${Date.now().toString(36)}${(localKey++).toString(36)}`;
 
@@ -133,10 +93,14 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
   const [projectId, setProjectId] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
-  const me = useMe();
-  // Taxes follow the company's billing country.
-  const country = me.companies[0]?.country ?? null;
+  const me = useQuoteViewer();
+  const guest = !me;
+  // Taxes follow the company's billing country (unknown for a guest: shown untaxed).
+  const country = me?.companies[0]?.country ?? null;
   const [syncTick, setSyncTick] = useState(0);
+  // Files already measured when a draft is reopened (for example after the homepage quote bar)
+  // still need their detected defaults; they are applied once the service is known.
+  const [pendingDefaults, setPendingDefaults] = useState<string[]>([]);
   const seq = useRef(0);
   const top = useRef<HTMLDivElement>(null);
 
@@ -173,6 +137,7 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
       setProjectId(r.project?.id ?? null);
       setStep(local.length ? 2 : 1);
       setMaxStep(local.length ? 2 : 1);
+      setPendingDefaults(local.map((i) => i.fileId).filter((id): id is string => !!id && !processing(fmap[id])));
       touch();
     },
     [touch],
@@ -195,7 +160,7 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
       try {
         const [list, mine] = await Promise.all([
           api<{ services: ServiceSummary[] }>('/services'),
-          api<{ projects: ProjectSummary[] }>('/projects'),
+          me ? api<{ projects: ProjectSummary[] }>('/projects') : Promise.resolve({ projects: [] as ProjectSummary[] }),
         ]);
         if (!live) return;
         setServices(list.services);
@@ -286,7 +251,8 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
       try {
         const { defaults } = await api<{ defaults: Record<string, any> }>(`/quote-requests/${requestId}/item-defaults?fileId=${fileId}`);
         setItems((its) =>
-          its.map((i) => (i.fileId === fileId && Object.keys(i.configuration).length === 0 ? { ...i, configuration: defaults } : i)),
+          // Defaults only fill options not chosen yet (the homepage quote bar may have chosen some).
+          its.map((i) => (i.fileId === fileId ? { ...i, configuration: { ...defaults, ...i.configuration } } : i)),
         );
         touch();
       } catch {
@@ -295,6 +261,13 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
     },
     [requestId, service, touch],
   );
+
+  useEffect(() => {
+    if (!requestId || !service || pendingDefaults.length === 0) return;
+    const ids = pendingDefaults;
+    setPendingDefaults([]);
+    for (const id of ids) void applyDefaults(id);
+  }, [requestId, service, pendingDefaults, applyDefaults]);
 
   // ---- uploads ------------------------------------------------------------------------
   async function onFiles(list: File[]) {
@@ -587,6 +560,13 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
       <Button onClick={continueFromConfigure} disabled={!configureOk}>
         {anyProcessing ? 'Waiting for analysis' : 'Continue'}
       </Button>
+    ) : step === 3 && guest ? (
+      <a
+        href={accountLinks(requestId).register}
+        className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-red px-5 py-3 font-poppins text-sm font-bold text-brand-white hover:bg-brand-red-hover"
+      >
+        Create account to send
+      </a>
     ) : step === 3 ? (
       <Button onClick={submit} busy={submitting}>
         {outcome?.mode === 'INSTANT'
@@ -599,7 +579,7 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
 
   return (
     <div ref={top} className="scroll-mt-28 rounded-2xl border border-brand-border bg-brand-white">
-      <ProjectPicker projects={projects} value={projectId} onChange={changeProject} onCreate={createProject} />
+      {me && <ProjectPicker projects={projects} value={projectId} onChange={changeProject} onCreate={createProject} />}
       <nav
         aria-label="Quote steps"
         className="flex items-center gap-1 overflow-x-auto border-b border-brand-border px-4 py-3 [scrollbar-width:none] md:px-6 [&::-webkit-scrollbar]:hidden"
@@ -713,6 +693,7 @@ export default function QuoteWizard({ initialService: initialProp }: { initialSe
                 description={description}
                 instant={outcome?.mode === 'INSTANT'}
                 onEdit={goto}
+                requestId={requestId}
               />
             )}
             <div className="mt-8 flex items-center justify-between gap-3 border-t border-brand-border pt-5">

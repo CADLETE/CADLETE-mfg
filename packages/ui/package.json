@@ -2,7 +2,7 @@
   "name": "@cadlete/ui",
   "private": true,
   "version": "0.1.0",
-  "description": "CADLETE brand theme, React components, sign-in forms and file viewers shared by the client, staff and admin apps.",
+  "description": "CADLETE Mfg brand theme, icons, React components, sign-in forms and file viewers shared by the client, staff and admin apps.",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -16,7 +16,9 @@
     "./weight": "./src/weight.tsx",
     "./viewers": "./src/viewers/FileInspector.tsx",
     "./theme.css": "./src/theme.css",
-    "./fonts.css": "./src/fonts.css"
+    "./fonts.css": "./src/fonts.css",
+    "./icons": "./src/icons.tsx",
+    "./service-icons": "./src/service-icons.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

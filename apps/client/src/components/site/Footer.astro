@@ -1,0 +1,89 @@
+---
+import { BrandLogo } from '@cadlete/ui/brand';
+import Glyph from './Glyph.astro';
+import { FACTS, FAMILIES, SERVICES } from '../../content/services';
+import { CONTACT, DESIGN_URL, TOOL_LINKS } from '../../lib/site';
+
+const year = new Date().getFullYear();
+const cols = FAMILIES.filter((f) => f.key !== 'packaging').map((f) => ({
+  ...f,
+  items: SERVICES.filter((s) => s.family === f.key || (f.key === 'molded' && s.family === 'packaging')),
+}));
+---
+
+<footer class="bg-brand-dk-bg text-white">
+  <div class="mx-auto max-w-[1240px] px-4 pb-10 pt-16 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-[1.3fr_repeat(4,minmax(0,1fr))]">
+      <div>
+        <BrandLogo tone="dark" size="md" />
+        <p class="mt-5 max-w-[340px] font-inter text-[14px] leading-relaxed text-white/65">
+          Custom manufacturing by CADLETE Designs: parts, tooling, electronics and packaging, from one prototype to production. {
+            FACTS.replyPromise
+          }
+        </p>
+        <a
+          href={DESIGN_URL}
+          rel="noopener"
+          class="mt-6 inline-flex items-center gap-2 rounded-md border border-white/15 px-4 py-2.5 font-poppins text-[13px] font-semibold text-white hover:border-white/40"
+        >
+          Need it designed first? CADLETE Designs <Glyph name="external" class="h-3.5 w-3.5" />
+        </a>
+      </div>
+
+      {
+        cols.map((c) => (
+          <div>
+            <p class="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-red">{c.name}</p>
+            <ul class="mt-4 space-y-2.5 font-inter text-[13px]">
+              {c.items.map((s) => (
+                <li>
+                  <a href={`/${s.slug}/`} class="text-white/65 hover:text-white">
+                    {s.short}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      <div>
+        <p class="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-red">Company</p>
+        <ul class="mt-4 space-y-2.5 font-inter text-[13px]">
+          <li><a href="/how-it-works/" class="text-white/65 hover:text-white">How it works</a></li>
+          <li><a href="/quality/" class="text-white/65 hover:text-white">Quality and inspection</a></li>
+          {TOOL_LINKS.map((t) => <li><a href={t.href} class="text-white/65 hover:text-white">Free {t.label}</a></li>)}
+          <li><a href="/about/" class="text-white/65 hover:text-white">About</a></li>
+          <li><a href="/faq/" class="text-white/65 hover:text-white">Questions</a></li>
+          <li><a href="/contact/" class="text-white/65 hover:text-white">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-3">
+      {
+        FACTS.offices.map((o) => (
+          <div class="flex items-start gap-3">
+            <Glyph name="pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand-red" />
+            <p class="font-inter text-[13px] leading-snug">
+              <span class="block text-white">{o.label}</span>
+              <span class="text-white/55">{o.city}</span>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div
+      class="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 font-inter text-[12px] text-white/45 md:flex-row md:items-center md:justify-between"
+    >
+      <p>© {year} CADLETE Designs. CADLETE Mfg is the manufacturing service of CADLETE Designs.</p>
+      <p class="flex flex-wrap gap-x-5 gap-y-2">
+        <a href={`mailto:${CONTACT.email}`} class="hover:text-white">{CONTACT.email}</a>
+        <a href="/legal/terms/" class="hover:text-white">Terms</a>
+        <a href="/legal/privacy/" class="hover:text-white">Privacy</a>
+        <span>{FACTS.certifications.join(' · ')}</span>
+      </p>
+    </div>
+  </div>
+</footer>

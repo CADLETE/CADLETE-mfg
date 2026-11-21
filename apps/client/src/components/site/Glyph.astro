@@ -1,0 +1,24 @@
+---
+/** A line icon from the shared CADLETE Mfg icon set, rendered on the server. */
+import { SERVICE_ICON_PATHS, SITE_ICON_PATHS } from '@cadlete/ui/service-icons';
+
+interface Props {
+  /** A service slug or a site icon name. */
+  name: string;
+  class?: string;
+  stroke?: number;
+}
+const { name, class: className = 'h-5 w-5', stroke = 1.6 } = Astro.props;
+const d = SERVICE_ICON_PATHS[name] ?? (SITE_ICON_PATHS as Record<string, string>)[name] ?? SITE_ICON_PATHS.cube;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"><path d={d}></path></svg
+>

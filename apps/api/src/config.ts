@@ -30,8 +30,9 @@ const schema = z.object({
   ANALYSIS_MAX_MEMORY_MB: z.coerce.number().int().positive().default(1536),
   /**
    * Let visitors without an account upload files and start quote requests in a
-   * guest workspace. Off by default: the client app requires an account, and
-   * the marketing website has its own request form for everyone else.
+   * guest workspace. Off by default. CADLETE Mfg switches it on so the public
+   * quote bar and /quote/ show prices before sign-up; sending a request still
+   * needs an account, which claims the guest workspace.
    */
   ALLOW_GUEST_QUOTES: bool.default(false),
   /** Allow pricing versions flagged isDemo. Forced off in production. */

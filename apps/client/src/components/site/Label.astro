@@ -1,0 +1,13 @@
+---
+/** The brand's section label: a short red rule and an upper-case red label. */
+interface Props {
+  dark?: boolean;
+  class?: string;
+}
+const { dark = false, class: className = '' } = Astro.props;
+---
+
+<p class:list={['flex items-center gap-2.5 font-inter text-[11px] font-bold uppercase tracking-[0.14em]', dark ? 'text-brand-red' : 'text-brand-red', className]}>
+  <span class="h-[2px] w-[22px] bg-brand-red" aria-hidden="true"></span>
+  <slot />
+</p>

@@ -1,0 +1,29 @@
+---
+/** Questions and answers as native disclosure widgets (no script), with FAQ structured data. */
+interface Props {
+  items: { q: string; a: string }[];
+}
+const { items } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+};
+---
+
+<div class="divide-y divide-brand-border rounded-2xl border border-brand-border bg-white">
+  {
+    items.map((i) => (
+      <details class="group px-5 py-4 md:px-6">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-poppins text-[15px] font-semibold text-brand-black [&::-webkit-details-marker]:hidden">
+          {i.q}
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-surface text-brand-black transition-transform group-open:rotate-45" aria-hidden="true">
+            +
+          </span>
+        </summary>
+        <p class="mt-3 max-w-3xl font-inter text-[14.5px] leading-relaxed text-brand-body">{i.a}</p>
+      </details>
+    ))
+  }
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

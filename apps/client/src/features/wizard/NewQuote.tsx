@@ -1,12 +1,13 @@
 import { SectionLabel } from '@cadlete/ui';
 import ClientFrame from '../frame';
 import QuoteWizard from './QuoteWizard';
+import { QuoteViewerProvider } from './viewer';
 
 /** The quote wizard, inside the signed-in frame. */
 export default function NewQuote() {
   return (
     <ClientFrame active="New quote">
-      {() => (
+      {(me) => (
         <div className="space-y-6">
           <div>
             <SectionLabel>New quote</SectionLabel>
@@ -16,7 +17,9 @@ export default function NewQuote() {
               quotation.
             </p>
           </div>
-          <QuoteWizard />
+          <QuoteViewerProvider value={me}>
+            <QuoteWizard />
+          </QuoteViewerProvider>
         </div>
       )}
     </ClientFrame>

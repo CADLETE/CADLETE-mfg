@@ -2,8 +2,9 @@ import { TRACK_LABEL, TRACK_STOPS } from '@cadlete/shared';
 import { cx } from './components';
 
 /**
- * The CADLETE Designs lockup: the cube, a thin divider, "CADLETE" and
- * "DESIGNS" between two red rules. Built from the real cube artwork (each app
+ * The CADLETE Mfg lockup: the cube, a thin divider, "CADLETE" and "MFG"
+ * between two red rules (the same family as the CADLETE Designs lockup, which
+ * has DESIGNS in that place). Built from the real cube artwork (each app
  * serves it from /brand/cadlete-cube.webp) so it stays sharp at every size.
  * The reference artwork VJ supplied is in crm/docs/brand/.
  */
@@ -80,14 +81,14 @@ export function BrandLogo({
   const s = SIZES[size];
   const dark = tone === 'dark';
   return (
-    <span className={cx('inline-flex items-center', s.gap, className)} role="img" aria-label={`CADLETE Designs${tag ? ` ${tag}` : ''}`}>
+    <span className={cx('inline-flex items-center', s.gap, className)} role="img" aria-label={`CADLETE Mfg${tag ? ` ${tag}` : ''}`}>
       <BrandCube className={s.cube} glow={glow ? tone : undefined} />
       <span aria-hidden="true" className={cx('w-px shrink-0', s.divider, dark ? 'bg-white/15' : 'bg-brand-border')} />
       <span aria-hidden="true" className="inline-flex flex-col items-stretch leading-none">
         <span className={cx('font-poppins font-semibold leading-none', s.word, dark ? 'text-white' : 'text-brand-black')}>CADLETE</span>
         <span className="mt-[0.45em] flex items-center gap-[0.5em]">
           <span className={cx('h-px flex-1 bg-brand-red/80', s.rule)} />
-          <span className={cx('font-poppins font-semibold leading-none text-brand-red', s.sub)}>DESIGNS</span>
+          <span className={cx('font-poppins font-semibold leading-none text-brand-red', s.sub)}>MFG</span>
           <span className={cx('h-px flex-1 bg-brand-red/80', s.rule)} />
         </span>
       </span>

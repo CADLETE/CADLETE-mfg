@@ -165,7 +165,7 @@ function Body() {
                 if (window.confirm(`Leave ${data.company.name}? You keep your login, with an empty account of your own.`)) {
                   void run('leave', async () => {
                     await api(`/team/members/${me.userId}`, { method: 'DELETE' });
-                    window.location.href = '/';
+                    window.location.href = '/dashboard/';
                   });
                 }
               }}
@@ -300,7 +300,7 @@ export function JoinForm() {
     void s.run(async () => {
       const body = Object.fromEntries(Object.entries({ ...f, token }).filter(([, v]) => v.trim() !== ''));
       await api('/auth/invitation/accept', { method: 'POST', body });
-      window.location.href = '/?welcome=team';
+      window.location.href = '/dashboard/?welcome=team';
     });
   };
 

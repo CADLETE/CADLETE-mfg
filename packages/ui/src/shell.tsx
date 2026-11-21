@@ -101,6 +101,7 @@ export function AppFrame<M>({
   person,
   canSee = () => true,
   loginHref = '/login/',
+  homeHref = '/',
   children,
 }: {
   /** Short label after the logo, e.g. "STAFF" or "ADMIN". */
@@ -112,6 +113,8 @@ export function AppFrame<M>({
   person: (me: M) => Person;
   canSee?: (me: M, item: NavItem) => boolean;
   loginHref?: string;
+  /** Where the logo leads (the app's own home page). */
+  homeHref?: string;
   children: (me: M) => ReactNode;
 }) {
   const [me, setMe] = useState<M | null>(null);
@@ -233,7 +236,7 @@ export function AppFrame<M>({
 
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col bg-brand-dk-card lg:flex">
-        <a href="/" className="flex h-16 shrink-0 items-center border-b border-white/10 px-5" aria-label="Home">
+        <a href={homeHref} className="flex h-16 shrink-0 items-center border-b border-white/10 px-5" aria-label="Home">
           <Brand tag={tag} />
         </a>
         {menu}
@@ -241,7 +244,7 @@ export function AppFrame<M>({
 
       {/* Mobile top bar and drawer */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-brand-dk-card px-4 lg:hidden">
-        <a href="/" aria-label="Home">
+        <a href={homeHref} aria-label="Home">
           <Brand tag={tag} />
         </a>
         <button

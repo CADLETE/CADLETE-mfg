@@ -7,7 +7,7 @@ import { JobWeightLine, PartWeightCard, weightLabel } from '@cadlete/ui/weight';
 import { Icon } from '@cadlete/ui/shell';
 import FileInspector, { readinessPill } from '@cadlete/ui/viewers';
 import { PartOptions, RequirementsForm, visibleFields } from './ConfigForms';
-import { useMe } from '../frame';
+import { accountLinks, useQuoteViewer } from './viewer';
 
 export type LocalItem = {
   key: string;
@@ -865,7 +865,9 @@ export function ReviewStep({
   description,
   instant,
   onEdit,
+  requestId = null,
 }: {
+  requestId?: string | null;
   service: ServiceDetail;
   project: string | null;
   items: LocalItem[];
@@ -876,8 +878,8 @@ export function ReviewStep({
   instant: boolean;
   onEdit: (step: number) => void;
 }) {
-  const me = useMe();
-  const company = me.companies.find((c) => !c.isPersonal);
+  const me = useQuoteViewer();
+  const company = me?.companies.find((c) => !c.isPersonal);
   const weights = weighItems(service, files, items, options);
   const answers = visibleFields(service.requirements, options).filter((f) => {
     const v = options[f.key];
@@ -978,7 +980,29 @@ export function ReviewStep({
           </dl>,
         )}
 
-      {block(
+      {!me ? (
+        <section className="rounded-xl border-2 border-brand-red/70 bg-brand-red-light/40 p-5">
+          <h3 className="font-poppins text-[15px] font-bold text-brand-black">Create a free account to send</h3>
+          <p className="mt-1.5 font-inter text-[14px] leading-relaxed text-brand-body">
+            Your files, parts and answers are saved. Create an account (or sign in) and you come straight back here to send them. Your
+            account is where you approve the quotation, pay and follow the order.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href={accountLinks(requestId).register}
+              className="inline-flex items-center rounded-md bg-brand-red px-5 py-2.5 font-poppins text-sm font-bold text-white hover:bg-brand-red-hover"
+            >
+              Create account
+            </a>
+            <a
+              href={accountLinks(requestId).login}
+              className="inline-flex items-center rounded-md border border-brand-border bg-white px-5 py-2.5 font-poppins text-sm font-bold text-brand-black hover:border-brand-black"
+            >
+              Sign in
+            </a>
+          </div>
+        </section>
+      ) : block(
         'We will reply to',
         null,
         <p className="font-inter text-[14px] leading-relaxed text-brand-body">

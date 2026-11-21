@@ -8,7 +8,7 @@ export type Me = Extract<ClientMe, { authenticated: true }>;
 export const useMe = () => useFrameMe<Me>();
 
 const NAV: NavItem[] = [
-  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/dashboard/', label: 'Home', icon: 'home' },
   { href: '/jobs/', label: 'Jobs', icon: 'layers' },
   { href: '/projects/', label: 'Projects', icon: 'folder' },
   { href: '/parts/', label: 'Parts', icon: 'cube' },
@@ -17,6 +17,8 @@ const NAV: NavItem[] = [
   { href: '/team/', label: 'Team', icon: 'users' },
   { href: '/support/', label: 'Support', icon: 'help' },
   { href: '/settings/', label: 'Settings', icon: 'settings' },
+  { href: '/tools/cad-viewer/', label: 'CAD viewer', icon: 'cube' },
+  { href: '/tools/gerber-viewer/', label: 'Gerber viewer', icon: 'chip' },
   { href: '/quotes/new/', label: 'Get a quote', icon: 'plus', primary: true },
 ];
 
@@ -30,10 +32,10 @@ function person(me: Me) {
   return { name: me.user.name, detail: company?.name ?? me.user.email };
 }
 
-/** Every page of the client app sits inside this frame, so every page needs an account. */
+/** Every portal page sits inside this frame, so every portal page needs an account. The public pages use the site layout. */
 export default function ClientFrame({ active, children }: { active: string; children: (me: Me) => ReactNode }) {
   return (
-    <AppFrame<Me> nav={NAV} active={active} loadMe={loadMe} person={person}>
+    <AppFrame<Me> nav={NAV} active={active} loadMe={loadMe} person={person} homeHref="/dashboard/">
       {children}
     </AppFrame>
   );

@@ -1,0 +1,261 @@
+---
+/**
+ * Public header: a thin black bar with the reply promise and the link to
+ * CADLETE Designs, then the white main bar with the services menu, free tools,
+ * the account link and the quote button. Menus open on hover and on focus (so
+ * a tap on a phone or the keyboard works without script); the phone drawer and
+ * the account link use the small script at the end.
+ */
+import { BrandLogo } from '@cadlete/ui/brand';
+import Glyph from './Glyph.astro';
+import { FAMILIES, SERVICES } from '../../content/services';
+import { DESIGN_URL, TOOL_LINKS } from '../../lib/site';
+
+interface Props {
+  /** Path of the current page, to mark the active menu entry. */
+  path?: string;
+}
+const { path = '' } = Astro.props;
+const byFamily = FAMILIES.map((f) => ({ ...f, items: SERVICES.filter((s) => s.family === f.key) }));
+const active = (href: string) => (path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined);
+---
+
+<div class="bg-brand-black text-white">
+  <div class="mx-auto flex h-9 max-w-[1240px] items-center justify-between gap-4 px-4 font-inter text-[12px] sm:px-6">
+    <p class="flex min-w-0 items-center gap-2 text-white/75">
+      <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-red" aria-hidden="true"></span>
+      <span class="truncate">We respond to every enquiry within 24 hours</span>
+    </p>
+    <nav aria-label="Utility" class="flex shrink-0 items-center gap-4 text-white/75">
+      <a href={DESIGN_URL} class="hidden items-center gap-1 hover:text-white sm:inline-flex" rel="noopener"
+        >Product design services <Glyph name="external" class="h-3 w-3" /></a
+      >
+      <a href="/contact/" class="hidden hover:text-white md:inline">Contact</a>
+      <a href="/jobs/" class="hover:text-white">Track an order</a>
+    </nav>
+  </div>
+</div>
+
+<header class="site-header sticky top-0 z-40 border-b border-brand-border bg-white/95 backdrop-blur">
+  <div class="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-4 sm:px-6">
+    <a href="/" class="shrink-0" aria-label="CADLETE Mfg home">
+      <BrandLogo size="sm" glow={false} />
+    </a>
+
+    <nav aria-label="Main" class="hidden h-full flex-1 items-stretch gap-1 lg:flex">
+      <div class="menu-group relative flex items-stretch">
+        <button
+          type="button"
+          class="menu-trigger flex items-center gap-1 px-3 font-inter text-[14px] font-medium text-brand-muted hover:text-brand-black"
+          aria-haspopup="true"
+        >
+          Services <Glyph name="chevron" class="h-3.5 w-3.5" />
+        </button>
+        <div class="menu-panel absolute left-0 top-full hidden w-[880px] max-w-[calc(100vw-48px)] pt-0">
+          <div class="rounded-b-2xl border border-t-0 border-brand-border bg-white p-6 shadow-[0_24px_48px_-24px_rgba(17,17,17,0.25)]">
+            <div class="grid grid-cols-4 gap-6">
+              {
+                byFamily.map((f) => (
+                  <div>
+                    <p class="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-red">{f.name}</p>
+                    <ul class="mt-3 space-y-1">
+                      {f.items.map((s) => (
+                        <li>
+                          <a
+                            href={`/${s.slug}/`}
+                            class="group flex items-start gap-3 rounded-lg p-2 hover:bg-brand-surface"
+                            aria-current={active(`/${s.slug}/`)}
+                          >
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-red-light text-brand-red">
+                              <Glyph name={s.slug} class="h-[18px] w-[18px]" />
+                            </span>
+                            <span class="min-w-0">
+                              <span class="block font-poppins text-[13px] font-semibold text-brand-black">{s.short}</span>
+                              <span class="block font-inter text-[12px] leading-snug text-brand-hint">
+                                {s.quoting === 'instant' ? 'Instant price' : 'Engineer quotation'}
+                              </span>
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              }
+            </div>
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-4">
+              <p class="font-inter text-[13px] text-brand-muted">
+                Not sure which process fits? Upload your file and choose <strong class="text-brand-black">Not sure</strong>: an engineer recommends one.
+              </p>
+              <a href="/services/" class="font-poppins text-[13px] font-bold text-brand-red hover:underline">All services</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-group relative flex items-stretch">
+        <button
+          type="button"
+          class="menu-trigger flex items-center gap-1 px-3 font-inter text-[14px] font-medium text-brand-muted hover:text-brand-black"
+          aria-haspopup="true"
+        >
+          Free tools <Glyph name="chevron" class="h-3.5 w-3.5" />
+        </button>
+        <div class="menu-panel absolute left-0 top-full hidden w-[420px]">
+          <div class="rounded-b-2xl border border-t-0 border-brand-border bg-white p-3 shadow-[0_24px_48px_-24px_rgba(17,17,17,0.25)]">
+            {
+              TOOL_LINKS.map((t) => (
+                <a href={t.href} class="flex items-start gap-3 rounded-lg p-3 hover:bg-brand-surface" aria-current={active(t.href)}>
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-black text-white">
+                    <Glyph name={t.icon} class="h-[18px] w-[18px]" />
+                  </span>
+                  <span>
+                    <span class="block font-poppins text-[13px] font-semibold text-brand-black">{t.label}</span>
+                    <span class="block font-inter text-[12px] leading-snug text-brand-hint">{t.text}</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <a
+        href="/how-it-works/"
+        class="flex items-center px-3 font-inter text-[14px] font-medium text-brand-muted hover:text-brand-black aria-[current=page]:text-brand-black"
+        aria-current={active('/how-it-works/')}>How it works</a
+      >
+      <a
+        href="/quality/"
+        class="flex items-center px-3 font-inter text-[14px] font-medium text-brand-muted hover:text-brand-black aria-[current=page]:text-brand-black"
+        aria-current={active('/quality/')}>Quality</a
+      >
+      <a
+        href="/design-services/"
+        class="flex items-center px-3 font-inter text-[14px] font-medium text-brand-muted hover:text-brand-black aria-[current=page]:text-brand-black"
+        aria-current={active('/design-services/')}>Design help</a
+      >
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 lg:ml-0">
+      <a
+        href="/login/"
+        data-account-link
+        class="hidden items-center gap-2 rounded-md px-3 py-2 font-inter text-[14px] font-semibold text-brand-black hover:bg-brand-surface sm:inline-flex"
+      >
+        <Glyph name="user" class="h-[18px] w-[18px]" />
+        <span data-account-label>Sign in</span>
+      </a>
+      <a
+        href="/quote/"
+        class="inline-flex items-center gap-2 rounded-md bg-brand-red px-4 py-2.5 font-poppins text-[13px] font-bold text-white hover:bg-brand-red-hover"
+      >
+        <Glyph name="upload" class="h-4 w-4" stroke={2} />
+        Get a quote
+      </a>
+      <button
+        type="button"
+        class="flex h-10 w-10 items-center justify-center rounded-md text-brand-black hover:bg-brand-surface lg:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="site-drawer"
+        data-drawer-open
+      >
+        <Glyph name="menu" class="h-6 w-6" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="site-drawer" class="fixed inset-0 z-50 hidden lg:hidden" data-drawer>
+  <div class="absolute inset-0 bg-brand-black/50" data-drawer-close></div>
+  <div class="absolute inset-y-0 right-0 flex w-[min(380px,100%)] flex-col bg-white shadow-2xl" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="flex h-16 shrink-0 items-center justify-between border-b border-brand-border px-4">
+      <BrandLogo size="sm" glow={false} />
+      <button type="button" class="flex h-10 w-10 items-center justify-center rounded-md hover:bg-brand-surface" aria-label="Close menu" data-drawer-close>
+        <Glyph name="close" class="h-6 w-6" />
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="flex-1 overflow-y-auto px-4 py-4">
+      {
+        byFamily.map((f) => (
+          <div class="mb-5">
+            <p class="mb-1 font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-red">{f.name}</p>
+            <ul>
+              {f.items.map((s) => (
+                <li>
+                  <a href={`/${s.slug}/`} class="flex items-center gap-3 rounded-lg py-2.5 font-inter text-[15px] text-brand-black">
+                    <Glyph name={s.slug} class="h-5 w-5 text-brand-red" />
+                    {s.short}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="space-y-1 border-t border-brand-border pt-4 font-inter text-[15px]">
+        {TOOL_LINKS.map((t) => <a href={t.href} class="block py-2 text-brand-black">{t.label}</a>)}
+        <a href="/how-it-works/" class="block py-2 text-brand-black">How it works</a>
+        <a href="/quality/" class="block py-2 text-brand-black">Quality</a>
+        <a href="/design-services/" class="block py-2 text-brand-black">Design help</a>
+        <a href="/contact/" class="block py-2 text-brand-black">Contact</a>
+      </div>
+    </nav>
+    <div class="grid shrink-0 grid-cols-2 gap-2 border-t border-brand-border p-4">
+      <a href="/login/" data-account-link class="rounded-md border border-brand-border py-3 text-center font-poppins text-[13px] font-bold text-brand-black"
+        ><span data-account-label>Sign in</span></a
+      >
+      <a href="/quote/" class="rounded-md bg-brand-red py-3 text-center font-poppins text-[13px] font-bold text-white">Get a quote</a>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  @media (min-width: 1024px) {
+    .menu-group:hover > .menu-panel,
+    .menu-group:focus-within > .menu-panel {
+      display: block;
+    }
+    .menu-group:hover > .menu-trigger,
+    .menu-group:focus-within > .menu-trigger {
+      color: var(--black);
+      box-shadow: inset 0 -2px 0 var(--red);
+    }
+  }
+</style>
+
+<script>
+  import { api } from '../../lib/api';
+
+  // Phone drawer.
+  const drawer = document.querySelector<HTMLElement>('[data-drawer]');
+  const opener = document.querySelector<HTMLButtonElement>('[data-drawer-open]');
+  const setOpen = (open: boolean) => {
+    if (!drawer || !opener) return;
+    drawer.classList.toggle('hidden', !open);
+    opener.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  opener?.addEventListener('click', () => setOpen(true));
+  drawer?.querySelectorAll('[data-drawer-close]').forEach((el) => el.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    setOpen(false);
+    // Close a desktop menu opened by keyboard focus.
+    const focused = document.activeElement as HTMLElement | null;
+    if (focused?.closest('.menu-group')) focused.blur();
+  });
+
+  // Signed-in visitors see their account instead of "Sign in".
+  api<{ authenticated: boolean; user?: { name: string } }>('/auth/me')
+    .then((me) => {
+      if (!me.authenticated) return;
+      const first = me.user?.name.split(' ')[0] ?? 'My account';
+      document.querySelectorAll<HTMLAnchorElement>('[data-account-link]').forEach((a) => (a.href = '/dashboard/'));
+      document.querySelectorAll<HTMLElement>('[data-account-label]').forEach((el) => (el.textContent = first ? `${first}'s account` : 'My account'));
+    })
+    .catch(() => {
+      /* offline or API down: keep "Sign in" */
+    });
+</script>

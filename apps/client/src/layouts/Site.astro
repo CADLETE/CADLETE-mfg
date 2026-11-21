@@ -1,0 +1,70 @@
+---
+/**
+ * Public pages of cadletemfg.com: indexable, static, with the site header and
+ * footer. Portal pages use Base.astro (no index) inside the signed-in frame.
+ */
+import '@cadlete/ui/fonts.css';
+import '../styles/app.css';
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+import { SITE_URL } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keep the page out of search results (e.g. the quote flow). */
+  noindex?: boolean;
+  /** Social preview image, an absolute path on this site. */
+  image?: string;
+  /** Structured data for the page (JSON-LD objects). */
+  schema?: object[];
+}
+const { title, description, noindex = false, image = '/images/injection-molding/air-purifier-production-batch.webp', schema = [] } = Astro.props;
+const path = Astro.url.pathname;
+const canonical = `${SITE_URL}${path}`;
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'CADLETE Mfg',
+  parentOrganization: { '@type': 'Organization', name: 'CADLETE Designs', url: 'https://cadletedesigns.com' },
+  url: SITE_URL,
+  logo: `${SITE_URL}/brand/cadlete-cube.webp`,
+};
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="canonical" href={canonical} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#111111" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CADLETE Mfg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${SITE_URL}${image}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json" set:html={JSON.stringify([org, ...schema])} />
+  </head>
+  <body class="bg-white">
+    <a
+      href="#main"
+      class="sr-only z-[60] rounded-md bg-brand-black px-4 py-2 font-inter text-sm text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >Skip to content</a
+    >
+    <Header path={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
