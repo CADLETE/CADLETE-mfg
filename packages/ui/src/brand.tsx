@@ -2,39 +2,68 @@ import { TRACK_LABEL, TRACK_STOPS } from '@cadlete/shared';
 import { cx } from './components';
 
 /**
- * The CADLETE Mfg lockup: the cube, a thin divider, "CADLETE" and "MFG"
- * between two red rules (the same family as the CADLETE Designs lockup, which
- * has DESIGNS in that place). Built from the real cube artwork (each app
- * serves it from /brand/cadlete-cube.webp) so it stays sharp at every size.
- * The reference artwork VJ supplied is in crm/docs/brand/.
+ * The CADLETE Manufacturing lockup: the real cube artwork (each app serves it
+ * from /brand/cadlete-cube.webp), a hairline divider, then a two-line wordmark:
+ * CADLETE, and MANUFACTURING in red beneath it at the same width. The owner
+ * asked for the full word and an elegant lockup (2026-11-21).
+ *
+ * The wordmark is SVG text: both lines have the same textLength, so the
+ * browser spreads each word's letter-spacing evenly to exactly that width and
+ * the two lines start and end on the same edges at every size. Same family as
+ * the CADLETE Designs lockup (reference artwork in docs/brand/), without the
+ * side rules, which the longer word leaves no room for.
  */
 
 const SIZES = {
-  sm: {
-    cube: 'h-8 w-8',
-    gap: 'gap-3',
-    divider: 'h-7',
-    word: 'text-[15px] tracking-[0.2em]',
-    sub: 'text-[7.5px] tracking-[0.42em]',
-    rule: 'w-3',
-  },
-  md: {
-    cube: 'h-11 w-11',
-    gap: 'gap-4',
-    divider: 'h-10',
-    word: 'text-[21px] tracking-[0.2em]',
-    sub: 'text-[9.5px] tracking-[0.44em]',
-    rule: 'w-4',
-  },
-  lg: {
-    cube: 'h-16 w-16',
-    gap: 'gap-5',
-    divider: 'h-14',
-    word: 'text-[30px] tracking-[0.2em]',
-    sub: 'text-[12px] tracking-[0.46em]',
-    rule: 'w-6',
-  },
+  /** For narrow places with a tag after the wordmark (the console sidebars). */
+  xs: { cube: 'h-7 w-7', gap: 'gap-2.5', divider: 'h-6', word: 'h-[20px]' },
+  sm: { cube: 'h-8 w-8', gap: 'gap-3', divider: 'h-7', word: 'h-[25px]' },
+  md: { cube: 'h-11 w-11', gap: 'gap-4', divider: 'h-10', word: 'h-[35px]' },
+  lg: { cube: 'h-16 w-16', gap: 'gap-5', divider: 'h-14', word: 'h-[50px]' },
 } as const;
+
+/**
+ * Wordmark geometry in SVG units. Poppins caps are about 0.7 em tall:
+ * CADLETE (160 units) has caps from y 1 to 113; MANUFACTURING (72 units) has
+ * caps from y 158 to 208. Both lines are set to WIDTH.
+ */
+const WORD = { width: 1000, height: 210, main: { size: 160, y: 113 }, sub: { size: 72, y: 208 } };
+
+function Wordmark({ dark, className }: { dark: boolean; className?: string }) {
+  return (
+    <svg
+      viewBox={`0 0 ${WORD.width} ${WORD.height}`}
+      className={cx('block w-auto shrink-0 overflow-visible', className)}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <text
+        x="0"
+        y={WORD.main.y}
+        textLength={WORD.width}
+        lengthAdjust="spacing"
+        fontFamily="Poppins, sans-serif"
+        fontWeight={600}
+        fontSize={WORD.main.size}
+        fill={dark ? '#FFFFFF' : 'var(--black)'}
+      >
+        CADLETE
+      </text>
+      <text
+        x="0"
+        y={WORD.sub.y}
+        textLength={WORD.width}
+        lengthAdjust="spacing"
+        fontFamily="Poppins, sans-serif"
+        fontWeight={600}
+        fontSize={WORD.sub.size}
+        fill="var(--red)"
+      >
+        MANUFACTURING
+      </text>
+    </svg>
+  );
+}
 
 export function BrandCube({
   className,
@@ -81,17 +110,14 @@ export function BrandLogo({
   const s = SIZES[size];
   const dark = tone === 'dark';
   return (
-    <span className={cx('inline-flex items-center', s.gap, className)} role="img" aria-label={`CADLETE Mfg${tag ? ` ${tag}` : ''}`}>
+    <span
+      className={cx('inline-flex items-center', s.gap, className)}
+      role="img"
+      aria-label={`CADLETE Manufacturing${tag ? ` ${tag}` : ''}`}
+    >
       <BrandCube className={s.cube} glow={glow ? tone : undefined} />
       <span aria-hidden="true" className={cx('w-px shrink-0', s.divider, dark ? 'bg-white/15' : 'bg-brand-border')} />
-      <span aria-hidden="true" className="inline-flex flex-col items-stretch leading-none">
-        <span className={cx('font-poppins font-semibold leading-none', s.word, dark ? 'text-white' : 'text-brand-black')}>CADLETE</span>
-        <span className="mt-[0.45em] flex items-center gap-[0.5em]">
-          <span className={cx('h-px flex-1 bg-brand-red/80', s.rule)} />
-          <span className={cx('font-poppins font-semibold leading-none text-brand-red', s.sub)}>MFG</span>
-          <span className={cx('h-px flex-1 bg-brand-red/80', s.rule)} />
-        </span>
-      </span>
+      <Wordmark dark={dark} className={s.word} />
       {tag && (
         <span
           aria-hidden="true"

@@ -8,7 +8,7 @@ import { JobCard } from '../track';
 
 /** The three kinds of work CADLETE takes on. Each opens the quote flow with its services first. */
 const FAMILIES: { family: string; icon: IconName; title: string; body: string }[] = [
-  { family: 'make', icon: 'factory', title: 'Make parts', body: 'Printed, machined, moulded, cast, sheet metal, packaging.' },
+  { family: 'make', icon: 'factory', title: 'Make parts', body: 'Printed, machined, molded, cast, sheet metal, packaging.' },
   { family: 'electronics', icon: 'chip', title: 'Build electronics', body: 'Bare boards, assembled boards, complete box builds.' },
   { family: 'design', icon: 'pencil', title: 'Design a product', body: 'From an idea to manufacture-ready files.' },
 ];

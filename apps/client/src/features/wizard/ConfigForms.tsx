@@ -16,8 +16,8 @@ function UnitsField({ cfg, set, file }: { cfg: Cfg; set: SetCfg; file: FileDto |
         value={cfg.units ?? 'mm'}
         onChange={(v) => set({ units: v, unitsConfirmed: true })}
         options={[
-          { value: 'mm', label: 'Millimetres' },
-          { value: 'cm', label: 'Centimetres' },
+          { value: 'mm', label: 'Millimeters' },
+          { value: 'cm', label: 'Centimeters' },
           { value: 'in', label: 'Inches' },
         ]}
       />
@@ -98,7 +98,7 @@ export function ThreeDForm({
           <FieldError>{errors.material}</FieldError>
         </div>
         <div>
-          <Label htmlFor="color">Colour</Label>
+          <Label htmlFor="color">Color</Label>
           <Select id="color" value={cfg.color ?? material?.colors[0]} onChange={(e) => set({ color: e.target.value })}>
             {(material?.colors ?? []).map((c: string) => (
               <option key={c}>{c}</option>

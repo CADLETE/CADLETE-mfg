@@ -643,7 +643,7 @@ export default function ModelStudio({
   const palette = (
     <section aria-label="Colours" className="border-t border-brand-border px-4 py-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-hint">Colours</h2>
+        <h2 className="font-inter text-[11px] font-bold uppercase tracking-[0.12em] text-brand-hint">Colors</h2>
         {parts.some((p) => p.colour) && (
           <button
             type="button"
@@ -744,7 +744,7 @@ export default function ModelStudio({
             {spec('Share of the model', totalVolume > 0 ? `${n((part.stats.volumeMm3 / totalVolume) * 100, 1)}% by volume` : '')}
             {spec('Weight', partGrams !== null && weight?.ok ? `≈ ${formatWeight(partGrams)} in ${weight.material}` : '')}
             {spec(
-              'Colour',
+              'Color',
               part.colour ? (
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-3 w-3 rounded-sm border border-black/10" style={{ background: part.colour }} aria-hidden="true" />
@@ -790,7 +790,7 @@ export default function ModelStudio({
             {spec('File size', bytes(file.sizeBytes))}
             {spec(
               'Units',
-              m.unitsSource === 'file' ? 'Millimetres, from the file' : m.unitsSource === 'assumed' ? 'Read as millimetres' : '',
+              m.unitsSource === 'file' ? 'Millimeters, from the file' : m.unitsSource === 'assumed' ? 'Read as millimeters' : '',
             )}
             {spec('Size (X × Y × Z)', Array.isArray(m.bboxMm?.size) ? `${dims(m.bboxMm.size)}` : '')}
             {spec(
@@ -1001,7 +1001,7 @@ export default function ModelStudio({
             {(
               [
                 ['info', 'Details'],
-                ['tree', 'Parts and colours'],
+                ['tree', 'Parts and colors'],
               ] as const
             ).map(([k, label]) => (
               <button

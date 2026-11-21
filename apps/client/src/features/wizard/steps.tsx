@@ -710,7 +710,7 @@ export function ConfigureStep({
                 />
               )}
               <div>
-                <Label htmlFor="pnote" hint="Material, finish, colour or tolerance, if this part differs from the rest of the job.">
+                <Label htmlFor="pnote" hint="Material, finish, color or tolerance, if this part differs from the rest of the job.">
                   Anything different for this part? <span className="font-normal text-brand-hint">(optional)</span>
                 </Label>
                 <Textarea

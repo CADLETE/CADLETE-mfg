@@ -83,7 +83,8 @@ export function useMe<M>(): M {
 }
 
 function Brand({ tag }: { tag?: string }) {
-  return <BrandLogo tone="dark" size="sm" tag={tag ? tag.charAt(0) + tag.slice(1).toLowerCase() : undefined} />;
+  // The 248 px sidebar fits the tagged lockup only at the smallest size.
+  return <BrandLogo tone="dark" size={tag ? 'xs' : 'sm'} tag={tag ? tag.charAt(0) + tag.slice(1).toLowerCase() : undefined} />;
 }
 
 /**

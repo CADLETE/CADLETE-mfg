@@ -45,7 +45,7 @@ const FAQ: [string, string][] = [
   ],
   [
     'Why are tooling and parts quoted separately?',
-    'A mould or a die is made once and then produces every part. Showing it as its own line lets you see the one-time cost and the price per part, and compare a prototype tool with a production tool.',
+    'A mold or a die is made once and then produces every part. Showing it as its own line lets you see the one-time cost and the price per part, and compare a prototype tool with a production tool.',
   ],
   [
     'Are my files kept confidential?',
