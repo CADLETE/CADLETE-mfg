@@ -1,0 +1,26 @@
+node_modules/
+dist/
+coverage/
+.astro/
+
+# Local secrets. Only the .env.example files are committed.
+.env
+.env.*
+!.env.example
+
+# Isolated development PostgreSQL cluster and dev-only credentials
+# (see apps/api/scripts/dev-db.mjs).
+.local/
+
+# Private customer uploads in development. Never commit these.
+apps/api/storage/
+apps/api/storage-test/
+
+# Generated Prisma client
+apps/api/src/generated/
+
+# Confidential: the filled rate sheet holds real costs and prices. Never commit it.
+docs/rates/CADLETE_Rate_Sheet_Filled.xlsx
+
+# Local screenshots and scratch output
+/.shots/

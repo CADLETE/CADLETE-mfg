@@ -1,0 +1,102 @@
+/*
+ * CADLETE brand tokens for the three apps. Each app's stylesheet imports
+ * Tailwind first and then this file. The values match the brand system
+ * (white, red, black; Poppins and Inter) but this file is the platform's own
+ * copy: nothing here is imported from the marketing website.
+ */
+:root {
+  --red: #e8251a;
+  --black: #111111;
+  --white: #ffffff;
+  --surface: #f5f5f5;
+  --surface-2: #eeeeee;
+
+  --body: #333333;
+  --muted: #555555;
+  --hint: #888888;
+  --border: #e8e8e8;
+
+  --red-light: #fef0ef;
+
+  /* Charcoal used for the app sidebar. */
+  --dk-bg: #0f1117;
+  --dk-card: #1a1d24;
+  --dk-card-b: #252830;
+  --dk-pill-t: #9ca3af;
+
+  --periw: #7ba7f7;
+
+  /* State colours (feedback only, never decoration) */
+  --red-hover: #cf1f15;
+  --dark-hover: #2a2a2a;
+  --ok: #1f6b3a;
+  --ok-bg: #eaf6ee;
+  --warn: #8a5a00;
+  --warn-ink: #5c4100;
+  --warn-bg: #fff8ec;
+  --warn-border: #f2d9a6;
+  --error-ink: #8e1810;
+  --error-border: #f5c2be;
+  --viewer-bg: #f3f4f6;
+  --part: #8a919c;
+
+  --font-poppins: 'Poppins', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+}
+
+@theme inline {
+  --color-brand-red: var(--red);
+  --color-brand-black: var(--black);
+  --color-brand-white: var(--white);
+  --color-brand-surface: var(--surface);
+  --color-brand-surface-2: var(--surface-2);
+
+  --color-brand-body: var(--body);
+  --color-brand-muted: var(--muted);
+  --color-brand-hint: var(--hint);
+  --color-brand-border: var(--border);
+
+  --color-brand-red-light: var(--red-light);
+
+  --color-brand-dk-bg: var(--dk-bg);
+  --color-brand-dk-card: var(--dk-card);
+  --color-brand-dk-card-b: var(--dk-card-b);
+  --color-brand-dk-pill-t: var(--dk-pill-t);
+
+  --color-brand-periw: var(--periw);
+
+  --color-brand-red-hover: var(--red-hover);
+  --color-brand-dark-hover: var(--dark-hover);
+  --color-brand-ok: var(--ok);
+  --color-brand-ok-bg: var(--ok-bg);
+  --color-brand-warn: var(--warn);
+  --color-brand-warn-ink: var(--warn-ink);
+  --color-brand-warn-bg: var(--warn-bg);
+  --color-brand-warn-border: var(--warn-border);
+  --color-brand-error-ink: var(--error-ink);
+  --color-brand-error-border: var(--error-border);
+  --color-brand-viewer-bg: var(--viewer-bg);
+
+  --font-poppins: var(--font-poppins);
+  --font-inter: var(--font-inter);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--body);
+  background: var(--surface);
+  font-family: var(--font-inter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

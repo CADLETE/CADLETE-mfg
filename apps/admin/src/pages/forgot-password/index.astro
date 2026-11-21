@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { ConsoleForgot } from '../../features/ConsoleAuth';
+---
+
+<Auth title="Reset password">
+  <ConsoleForgot client:only="react" />
+</Auth>

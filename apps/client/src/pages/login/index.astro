@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { ClientLogin } from '../../features/auth/ClientAuth';
+---
+
+<Auth title="Sign in">
+  <ClientLogin client:only="react" />
+</Auth>

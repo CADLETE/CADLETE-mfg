@@ -1,0 +1,40 @@
+{
+  "name": "cadlete-crm",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CADLETE ordering platform: client app, staff console, admin console and API. Self-contained: it shares no code, packages or build with the marketing website at the repository root.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @cadlete/api",
+    "dev:client": "npm run dev -w @cadlete/client",
+    "dev:staff": "npm run dev -w @cadlete/staff",
+    "dev:admin": "npm run dev -w @cadlete/admin",
+    "db:start": "npm run db:start -w @cadlete/api",
+    "db:stop": "npm run db:stop -w @cadlete/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @cadlete/api",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check": "npm run check:boundaries && npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "prettier-plugin-astro": "^1.1.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.1"
+  }
+}

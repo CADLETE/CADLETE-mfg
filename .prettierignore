@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.local
+package-lock.json
+apps/api/src/generated
+apps/api/prisma/migrations
+apps/api/storage
+apps/api/storage-test
+apps/api/tests/fixtures

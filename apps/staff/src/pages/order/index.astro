@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import Orders from '../../features/Orders';
+---
+
+<Base title="Order">
+  <Orders client:only="react" />
+</Base>

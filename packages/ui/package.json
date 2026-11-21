@@ -1,0 +1,38 @@
+{
+  "name": "@cadlete/ui",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CADLETE brand theme, React components, sign-in forms and file viewers shared by the client, staff and admin apps.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./auth": "./src/auth.tsx",
+    "./shell": "./src/shell.tsx",
+    "./security": "./src/security.tsx",
+    "./brand": "./src/brand.tsx",
+    "./weight": "./src/weight.tsx",
+    "./viewers": "./src/viewers/FileInspector.tsx",
+    "./theme.css": "./src/theme.css",
+    "./fonts.css": "./src/fonts.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cadlete/shared": "*",
+    "three": "^0.186.1"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.186.0",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { ClientReset } from '../../features/auth/ClientAuth';
+---
+
+<Auth title="New password">
+  <ClientReset client:only="react" />
+</Auth>

@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { ConsoleLogin } from '../../features/ConsoleAuth';
+---
+
+<Auth title="Sign in">
+  <ConsoleLogin client:only="react" />
+</Auth>

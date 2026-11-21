@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Home from '../features/home/Home';
+---
+
+<Base title="Home">
+  <Home client:only="react" />
+</Base>

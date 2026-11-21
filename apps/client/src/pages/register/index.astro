@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { RegisterForm } from '../../features/auth/ClientAuth';
+---
+
+<Auth title="Create account" wide>
+  <RegisterForm client:only="react" />
+</Auth>

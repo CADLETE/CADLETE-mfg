@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { ClientForgot } from '../../features/auth/ClientAuth';
+---
+
+<Auth title="Reset password">
+  <ClientForgot client:only="react" />
+</Auth>

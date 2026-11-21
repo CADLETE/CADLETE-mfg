@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@cadlete/ui/theme.css';
+
+/* Classes used inside the shared packages must be generated too. */
+@source '../../../../packages/ui/src';

@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { VerifyEmail } from '../../features/auth/ClientAuth';
+---
+
+<Auth title="Confirm email">
+  <VerifyEmail client:only="react" />
+</Auth>

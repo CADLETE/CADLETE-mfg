@@ -1,0 +1,8 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { SupportThreadPage } from '../../../features/support/Conversations';
+---
+
+<Base title="Support conversation">
+  <SupportThreadPage client:only="react" />
+</Base>

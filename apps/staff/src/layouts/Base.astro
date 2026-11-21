@@ -1,0 +1,33 @@
+---
+/**
+ * Bare document for every page of this app. Pages are static shells: a React
+ * island loads the signed-in person's data from the API after the page opens.
+ */
+import '@cadlete/ui/fonts.css';
+import '../styles/app.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{title} | CADLETE Staff</title>
+  </head>
+  <body>
+    <slot />
+    <noscript>
+      <p style="padding:24px;font-family:sans-serif">This application needs JavaScript. Please enable it and reload the page.</p>
+    </noscript>
+  </body>
+</html>

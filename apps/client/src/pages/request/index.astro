@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import RequestDetail from '../../features/account/RequestDetail';
+---
+
+<Base title="Request">
+  <RequestDetail client:only="react" />
+</Base>

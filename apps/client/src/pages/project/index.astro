@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ProjectDetail } from '../../features/projects/Projects';
+---
+
+<Base title="Project">
+  <ProjectDetail client:only="react" />
+</Base>

@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import QuoteBuilder from '../../features/QuoteBuilder';
+---
+
+<Base title="Quotation">
+  <QuoteBuilder client:only="react" />
+</Base>

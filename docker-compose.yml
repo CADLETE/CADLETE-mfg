@@ -1,0 +1,36 @@
+# Local stack: PostgreSQL + API. The three apps run with `npm run dev:client`,
+# `dev:staff` and `dev:admin` (they are static sites in production).
+# NOT yet run: Docker was not available on the development machine when this
+# was written. Verify before relying on it.
+#
+#   DB_PASSWORD=... docker compose up --build
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: cadlete_app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: cadlete_portal
+    ports: ['5433:5432']
+    volumes: [db:/var/lib/postgresql]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cadlete_app -d cadlete_portal']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: apps/api/.env
+    environment:
+      DATABASE_URL: postgresql://cadlete_app:${DB_PASSWORD}@db:5432/cadlete_portal
+      STORAGE_DIR: /repo/apps/api/storage
+    ports: ['4000:4000']
+    volumes: [storage:/repo/apps/api/storage]
+volumes:
+  db:
+  storage:

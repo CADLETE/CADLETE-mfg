@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Queue from '../features/Queue';
+---
+
+<Base title="Requests">
+  <Queue client:only="react" />
+</Base>

@@ -1,0 +1,1373 @@
+// CADLETE quotation / order / client portal schema.
+// Conventions (see docs/database.md):
+//   - UUID primary keys generated in Postgres, so ids are never guessable sequences.
+//   - Every customer-owned row carries companyId (tenant) or guestId (pre-account
+//     guest workspace). Ownership is enforced in the service layer on every read.
+//   - Money is Decimal, never float. Totals are Decimal(14,2); unit rates (14,4).
+//   - Pricing parameters are versioned JSONB validated by a per-service Zod schema,
+//     so a quote can always be explained by the exact rule version it used.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- identity
+
+enum UserKind {
+  CUSTOMER
+  STAFF
+}
+
+enum StaffRole {
+  SALES
+  ENGINEER
+  PRODUCTION_MANAGER
+  QUALITY_CONTROL
+  FINANCE
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum CompanyRole {
+  OWNER
+  ADMIN
+  /// Places orders and pays, without managing the team.
+  BUYER
+  /// Starts and follows jobs; asks a buyer to place orders.
+  MEMBER
+}
+
+model User {
+  id                String              @id @default(uuid()) @db.Uuid
+  email             String              @unique
+  emailVerifiedAt   DateTime?
+  passwordHash      String?
+  /// Optional form of address chosen at sign-up (Mr, Ms, Dr ...).
+  title             String?
+  name              String
+  phone             String?
+  /// When the person accepted the privacy policy and terms (at sign-up).
+  termsAcceptedAt   DateTime?
+  kind              UserKind            @default(CUSTOMER)
+  staffRole         StaffRole?
+  isActive          Boolean             @default(true)
+  failedLoginCount  Int                 @default(0)
+  lockedUntil       DateTime?
+  lastLoginAt       DateTime?
+  /// Two-step sign-in (TOTP). The secret is stored encrypted (see src/auth/totp.ts).
+  totpSecret        String?
+  /// A secret being set up, not yet confirmed with a code.
+  totpPendingSecret String?
+  totpEnabledAt     DateTime?
+  /// The 30-second time step of the last accepted code, so a code is never accepted twice.
+  totpLastStep      Int?
+  /// One-time recovery codes, stored hashed.
+  mfaRecoveryHashes String[]            @default([])
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  memberships       CompanyMembership[]
+  sessions          Session[]
+  tokens            UserToken[]
+  assignedRequests  QuoteRequest[]      @relation("RequestAssignee")
+  assignedLeads     Lead[]              @relation("LeadAssignee")
+  engineerProfile   EngineerProfile?    @relation("EngineerProfile")
+}
+
+/// How a member of staff takes jobs as their owner (the named DFM engineer
+/// who runs a job from request to delivery). Staff without a profile can be
+/// given jobs by hand but never receive one automatically.
+model EngineerProfile {
+  userId        String    @id @db.Uuid
+  user          User      @relation("EngineerProfile", fields: [userId], references: [id], onDelete: Cascade)
+  /// Shown to customers next to the engineer's name.
+  title         String    @default("DFM Engineer")
+  /// Service slugs this person takes. Empty means every service.
+  services      String[]  @default([])
+  /// Open jobs at which no further job is assigned automatically.
+  maxOpenJobs   Int       @default(12)
+  /// Receives new jobs automatically. Off for people who only take jobs by hand.
+  autoAssign    Boolean   @default(true)
+  /// Away (leave, travel). Jobs owned meanwhile are shown to the cover person.
+  awayFrom      DateTime?
+  awayUntil     DateTime?
+  /// The colleague who covers this person's jobs while they are away.
+  coverUserId   String?   @db.Uuid
+  /// Direct line shown to the engineer's customers. Optional.
+  customerPhone String?
+  updatedAt     DateTime  @updatedAt
+}
+
+/// Which app a session belongs to. A session is only ever accepted by the
+/// slice of the API that created it (client, staff console or admin console).
+enum SessionAudience {
+  CLIENT
+  STAFF
+  ADMIN
+}
+
+model Session {
+  // id is the SHA-256 of the opaque cookie token; the raw token never touches the DB.
+  id         String          @id
+  userId     String          @db.Uuid
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  audience   SessionAudience
+  createdAt  DateTime        @default(now())
+  expiresAt  DateTime
+  lastSeenAt DateTime        @default(now())
+  revokedAt  DateTime?
+  ip         String?
+  userAgent  String?
+
+  @@index([userId])
+}
+
+enum UserTokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  /// First password for a staff account created by an administrator.
+  ACCOUNT_SETUP
+  /// Between a correct password and a correct two-step code.
+  MFA_CHALLENGE
+}
+
+model UserToken {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   UserTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, purpose])
+}
+
+/// Pre-account workspace. A visitor can upload and price without signing up;
+/// the cookie token maps to one Guest row, and everything it creates is claimed
+/// into the user's company when they register or log in.
+model Guest {
+  id              String    @id @default(uuid()) @db.Uuid
+  tokenHash       String    @unique
+  createdAt       DateTime  @default(now())
+  lastSeenAt      DateTime  @default(now())
+  expiresAt       DateTime
+  claimedByUserId String?   @db.Uuid
+  claimedAt       DateTime?
+}
+
+model Company {
+  id          String              @id @default(uuid()) @db.Uuid
+  name        String
+  country     String?
+  /// Used for tax and delivery estimates until a full address is saved.
+  postalCode  String?
+  taxId       String?
+  website     String?
+  isPersonal  Boolean             @default(false)
+  /// Payment terms finance agreed with this company (src/orders/terms.ts). Null uses the standard terms.
+  advancePct  Int?
+  /// Days after the invoice to pay the balance. Null: the balance is due before dispatch.
+  paymentDays Int?
+  paymentNote String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  memberships CompanyMembership[]
+  addresses   Address[]
+  projects    Project[]
+  invitations Invitation[]
+  tools       Tool[]
+}
+
+model CompanyMembership {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @db.Uuid
+  companyId String      @db.Uuid
+  role      CompanyRole @default(MEMBER)
+  createdAt DateTime    @default(now())
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+  @@index([companyId])
+}
+
+/// An invitation to join a company account. The link in the email carries the
+/// token; only its hash is stored. Accepting it creates the colleague's account.
+model Invitation {
+  id           String      @id @default(uuid()) @db.Uuid
+  companyId    String      @db.Uuid
+  company      Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  email        String
+  name         String?
+  role         CompanyRole @default(MEMBER)
+  tokenHash    String      @unique
+  invitedById  String      @db.Uuid
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  acceptedById String?     @db.Uuid
+  revokedAt    DateTime?
+  createdAt    DateTime    @default(now())
+
+  @@index([companyId])
+  @@index([email])
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+/// A customer's folder for one product or job. Quote requests (and through
+/// them quotes and orders) are filed under a project, so a company's work
+/// stays grouped the way the customer thinks about it.
+model Project {
+  id                String         @id @default(uuid()) @db.Uuid
+  companyId         String         @db.Uuid
+  company           Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  /// The customer's own reference for the job (PO number, internal code).
+  customerReference String?
+  status            ProjectStatus  @default(ACTIVE)
+  createdById       String?        @db.Uuid
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  quoteRequests     QuoteRequest[]
+
+  @@index([companyId, status])
+}
+
+model Address {
+  id         String   @id @default(uuid()) @db.Uuid
+  companyId  String   @db.Uuid
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  label      String?
+  line1      String
+  line2      String?
+  city       String
+  region     String?
+  postalCode String?
+  country    String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([companyId])
+}
+
+// ---------------------------------------------------------------- catalog + pricing
+
+enum ServiceCategory {
+  MANUFACTURING
+  ELECTRONICS
+  ENGINEERING
+}
+
+enum QuotingMode {
+  INSTANT
+  ESTIMATE_REVIEW
+  MANUAL
+}
+
+model Service {
+  id              String               @id @default(uuid()) @db.Uuid
+  slug            String               @unique
+  name            String
+  category        ServiceCategory
+  /// The best mode this service can reach. A request can still fall back to a
+  /// lower mode (instant -> review -> manual) when files or pricing data are missing.
+  defaultMode     QuotingMode
+  summary         String
+  acceptedFormats String[]
+  isActive        Boolean              @default(true)
+  sortOrder       Int                  @default(0)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  pricingVersions PricingRuleVersion[]
+  quoteRequests   QuoteRequest[]
+  repeatParts     RepeatPart[]
+}
+
+enum PricingStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model PricingRuleVersion {
+  id            String        @id @default(uuid()) @db.Uuid
+  serviceId     String        @db.Uuid
+  service       Service       @relation(fields: [serviceId], references: [id])
+  version       Int
+  status        PricingStatus @default(DRAFT)
+  /// Demonstration data. Refused for pricing whenever ALLOW_DEMO_PRICING is off
+  /// (always off in production), so demo numbers can never reach a real customer.
+  isDemo        Boolean       @default(false)
+  currency      String        @default("INR")
+  effectiveFrom DateTime      @default(now())
+  params        Json
+  notes         String?
+  createdById   String?       @db.Uuid
+  publishedById String?       @db.Uuid
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([serviceId, version])
+  @@index([serviceId, status, effectiveFrom])
+}
+
+model Setting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?  @db.Uuid
+}
+
+model ReferenceCounter {
+  key   String @id
+  value Int    @default(0)
+}
+
+// ---------------------------------------------------------------- files + jobs
+
+enum FileStatus {
+  QUEUED
+  PROCESSING
+  READY
+  READY_WITH_WARNINGS
+  REVIEW_RECOMMENDED
+  UNABLE_TO_PROCESS
+  STORED
+  REJECTED
+}
+
+model FileAsset {
+  id            String               @id @default(uuid()) @db.Uuid
+  originalName  String
+  extension     String
+  formatKey     String
+  mimeType      String
+  sizeBytes     Int
+  sha256        String
+  storageKey    String               @unique
+  status        FileStatus           @default(QUEUED)
+  statusMessage String?
+  companyId     String?              @db.Uuid
+  uploadedById  String?              @db.Uuid
+  guestId       String?              @db.Uuid
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  deletedAt     DateTime?
+  analysis      FileAnalysis?
+  artifacts     ProcessingArtifact[]
+
+  @@index([companyId])
+  @@index([guestId])
+  @@index([sha256])
+}
+
+enum Readiness {
+  READY
+  READY_WITH_WARNINGS
+  REVIEW_RECOMMENDED
+  UNABLE_TO_PROCESS
+}
+
+model FileAnalysis {
+  id              String    @id @default(uuid()) @db.Uuid
+  fileId          String    @unique @db.Uuid
+  file            FileAsset @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  analyzer        String
+  analyzerVersion String
+  readiness       Readiness
+  /// Geometry / board metrics, shape depends on analyzer (see src/files/analyzers).
+  metrics         Json
+  /// [{ code, severity: error|warning|advisory, message }]
+  issues          Json
+  durationMs      Int
+  createdAt       DateTime  @default(now())
+}
+
+model ProcessingArtifact {
+  id          String    @id @default(uuid()) @db.Uuid
+  fileId      String    @db.Uuid
+  file        FileAsset @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  kind        String
+  storageKey  String    @unique
+  contentType String
+  sizeBytes   Int
+  createdAt   DateTime  @default(now())
+
+  @@unique([fileId, kind])
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  DEAD
+}
+
+/// Postgres-backed job queue (SELECT ... FOR UPDATE SKIP LOCKED). No Redis needed
+/// at CADLETE's volume; see docs/architecture.md.
+model Job {
+  id          String    @id @default(uuid()) @db.Uuid
+  type        String
+  payload     Json
+  /// Same key = same logical job; a duplicate enqueue is a no-op.
+  dedupeKey   String?   @unique
+  status      JobStatus @default(QUEUED)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  runAfter    DateTime  @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  finishedAt  DateTime?
+
+  @@index([status, runAfter])
+}
+
+// ---------------------------------------------------------------- CRM
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CUSTOMER
+  LOST
+}
+
+model Lead {
+  id             String         @id @default(uuid()) @db.Uuid
+  email          String         @unique
+  name           String
+  phone          String?
+  companyName    String?
+  country        String?
+  status         LeadStatus     @default(NEW)
+  source         String?
+  attribution    Json?
+  assignedToId   String?        @db.Uuid
+  assignedTo     User?          @relation("LeadAssignee", fields: [assignedToId], references: [id])
+  companyId      String?        @db.Uuid
+  userId         String?        @db.Uuid
+  nextFollowUpAt DateTime?
+  /// Set when the contact asks not to receive follow-up emails.
+  doNotContact   Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  quoteRequests  QuoteRequest[]
+  activities     CrmActivity[]
+
+  @@index([status])
+  @@index([assignedToId])
+}
+
+model CrmActivity {
+  id             String        @id @default(uuid()) @db.Uuid
+  leadId         String?       @db.Uuid
+  lead           Lead?         @relation(fields: [leadId], references: [id])
+  quoteRequestId String?       @db.Uuid
+  quoteRequest   QuoteRequest? @relation(fields: [quoteRequestId], references: [id])
+  quoteId        String?       @db.Uuid
+  actorUserId    String?       @db.Uuid
+  type           String
+  summary        String
+  data           Json?
+  /// Internal notes are never returned to customer accounts.
+  isInternal     Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+
+  @@index([leadId, createdAt])
+  @@index([quoteRequestId, createdAt])
+}
+
+// ---------------------------------------------------------------- quotation
+
+enum QuoteRequestStatus {
+  DRAFT
+  NEW
+  FILES_PROCESSING
+  NEEDS_INFO
+  READY_FOR_INSTANT_QUOTE
+  UNDER_ENGINEERING_REVIEW
+  COSTING
+  APPROVAL_REQUIRED
+  QUOTE_SENT
+  NEGOTIATION
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CONVERTED
+  CANCELLED
+}
+
+model QuoteRequest {
+  id                 String             @id @default(uuid()) @db.Uuid
+  reference          String             @unique
+  serviceId          String             @db.Uuid
+  service            Service            @relation(fields: [serviceId], references: [id])
+  /// Mode actually reached for this request after file + pricing checks.
+  mode               QuotingMode
+  status             QuoteRequestStatus @default(DRAFT)
+  companyId          String?            @db.Uuid
+  /// Project this request is filed under. Null for requests made before projects existed.
+  projectId          String?            @db.Uuid
+  project            Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdById        String?            @db.Uuid
+  guestId            String?            @db.Uuid
+  leadId             String?            @db.Uuid
+  lead               Lead?              @relation(fields: [leadId], references: [id])
+  assignedToId       String?            @db.Uuid
+  assignedTo         User?              @relation("RequestAssignee", fields: [assignedToId], references: [id])
+  /// When the current owner was given the job.
+  assignedAt         DateTime?
+  /// First reply (questions, review or a rough price) is due by this time.
+  replyDueAt         DateTime?
+  /// First time CADLETE replied: a message, a shared review or a quote.
+  firstReplyAt       DateTime?
+  /// A quote is due by this time.
+  quoteDueAt         DateTime?
+  /// First quote issued for this request (instant or by an engineer).
+  firstQuoteAt       DateTime?
+  /// Set once a missed reply or quote deadline has been escalated, so it is escalated once.
+  replyEscalatedAt   DateTime?
+  quoteEscalatedAt   DateTime?
+  contact            Json?
+  description        String?
+  /// Order-level options shared by every item (delivery speed, inspection, etc.).
+  options            Json               @default("{}")
+  /// Delivery terms and import details from the customer (src/delivery).
+  delivery           Json?
+  deliveryAnsweredAt DateTime?
+  routingReason      String?
+  source             String?
+  attribution        Json?
+  submittedAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  items              QuoteRequestItem[]
+  attachments        QuoteRequestFile[]
+  quotes             Quote[]
+  activities         CrmActivity[]
+  orders             Order[]
+  findings           ReviewFinding[]
+  estimates          CostEstimate[]
+  aiReviews          AiReview[]
+
+  @@index([companyId, createdAt])
+  @@index([projectId])
+  @@index([guestId])
+  @@index([status, createdAt])
+  @@index([assignedToId, status])
+}
+
+model QuoteRequestItem {
+  id             String          @id @default(uuid()) @db.Uuid
+  quoteRequestId String          @db.Uuid
+  quoteRequest   QuoteRequest    @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  fileId         String?         @db.Uuid
+  name           String
+  quantity       Int             @default(1)
+  configuration  Json            @default("{}")
+  /// What is different about this part (material, finish, tolerance), in the customer's words.
+  note           String?
+  /// Goes up each time the customer replaces the part's file after an engineer's review.
+  revision       Int             @default(1)
+  sortOrder      Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  findings       ReviewFinding[]
+
+  @@index([quoteRequestId])
+}
+
+model QuoteRequestFile {
+  quoteRequestId String       @db.Uuid
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  fileId         String       @db.Uuid
+  role           String
+  createdAt      DateTime     @default(now())
+
+  @@id([quoteRequestId, fileId])
+}
+
+// ---------------------------------------------------------------- engineer review
+
+enum FindingSeverity {
+  /// The part cannot be made, or cannot be made well, as designed.
+  MUST_FIX
+  /// Advice that would lower cost or risk. The customer may keep the design.
+  SUGGESTION
+}
+
+enum FindingStatus {
+  /// Waiting for the customer.
+  OPEN
+  /// The customer replied. Waiting for the engineer.
+  ANSWERED
+  RESOLVED
+  /// Closed without a change: the engineer accepts the design as it is.
+  WAIVED
+}
+
+enum FindingReply {
+  WILL_REVISE
+  KEEP_AS_IS
+  QUESTION
+}
+
+/// One point an engineer raises after reviewing a job. Written privately,
+/// then shared with the customer in one go. A shared "must fix" finding holds
+/// the firm quotation back until it is resolved or waived.
+model ReviewFinding {
+  id               String            @id @default(uuid()) @db.Uuid
+  quoteRequestId   String            @db.Uuid
+  quoteRequest     QuoteRequest      @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  /// The part it is about. Null when it concerns the whole job.
+  itemId           String?           @db.Uuid
+  item             QuoteRequestItem? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  severity         FindingSeverity
+  title            String
+  detail           String
+  status           FindingStatus     @default(OPEN)
+  /// Null while the finding is a private draft; set when the customer can see it.
+  sharedAt         DateTime?
+  /// Revision of the part the finding was raised against.
+  raisedOnRevision Int               @default(1)
+  reply            FindingReply?
+  replyNote        String?
+  repliedAt        DateTime?
+  repliedById      String?           @db.Uuid
+  createdById      String            @db.Uuid
+  closedById       String?           @db.Uuid
+  closedAt         DateTime?
+  closeNote        String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([quoteRequestId, status])
+}
+
+enum QuoteStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  WITHDRAWN
+  CONVERTED
+}
+
+enum QuoteKind {
+  INSTANT
+  PRELIMINARY_ESTIMATE
+  FIRM
+}
+
+enum Confidence {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model Quote {
+  id                String         @id @default(uuid()) @db.Uuid
+  reference         String         @unique
+  quoteRequestId    String?        @db.Uuid
+  quoteRequest      QuoteRequest?  @relation(fields: [quoteRequestId], references: [id])
+  companyId         String?        @db.Uuid
+  guestId           String?        @db.Uuid
+  status            QuoteStatus    @default(DRAFT)
+  currentVersion    Int            @default(1)
+  createdById       String?        @db.Uuid
+  acceptedVersionId String?        @db.Uuid
+  acceptedAt        DateTime?
+  /// A team member asked the company's buyers to confirm this quotation.
+  handoffById       String?        @db.Uuid
+  handoffByName     String?
+  handoffAt         DateTime?
+  handoffNote       String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  versions          QuoteVersion[]
+
+  @@index([companyId, createdAt])
+  @@index([quoteRequestId])
+  @@index([status])
+}
+
+model QuoteVersion {
+  id                    String          @id @default(uuid()) @db.Uuid
+  quoteId               String          @db.Uuid
+  quote                 Quote           @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  version               Int
+  kind                  QuoteKind
+  currency              String
+  subtotal              Decimal         @db.Decimal(14, 2)
+  discountTotal         Decimal         @default(0) @db.Decimal(14, 2)
+  taxTotal              Decimal         @default(0) @db.Decimal(14, 2)
+  shippingTotal         Decimal         @default(0) @db.Decimal(14, 2)
+  grandTotal            Decimal         @db.Decimal(14, 2)
+  /// Internal only. Never serialised to customer responses.
+  internalCostTotal     Decimal?        @db.Decimal(14, 2)
+  validUntil            DateTime
+  leadTimeDays          Int?
+  confidence            Confidence
+  confidenceScore       Int?
+  assumptions           String[]
+  exclusions            String[]
+  terms                 String?
+  customerNotes         String?
+  internalNotes         String?
+  /// Full calculation trace incl. internal cost lines (internal only).
+  calculation           Json
+  pricingRuleVersionIds String[]
+  createdById           String?         @db.Uuid
+  createdAt             DateTime        @default(now())
+  issuedAt              DateTime?
+  lineItems             QuoteLineItem[]
+  approvals             QuoteApproval[]
+
+  @@unique([quoteId, version])
+}
+
+enum LineItemKind {
+  PART
+  TOOLING
+  ENGINEERING
+  FINISHING
+  INSPECTION
+  PACKAGING
+  SHIPPING
+  SERVICE
+  DISCOUNT
+  CUSTOM
+}
+
+model QuoteLineItem {
+  id                   String       @id @default(uuid()) @db.Uuid
+  quoteVersionId       String       @db.Uuid
+  quoteVersion         QuoteVersion @relation(fields: [quoteVersionId], references: [id], onDelete: Cascade)
+  sortOrder            Int          @default(0)
+  kind                 LineItemKind
+  title                String
+  description          String?
+  quantity             Decimal      @db.Decimal(14, 3)
+  unitPrice            Decimal      @db.Decimal(14, 4)
+  total                Decimal      @db.Decimal(14, 2)
+  /// Internal only.
+  unitCost             Decimal?     @db.Decimal(14, 4)
+  fileId               String?      @db.Uuid
+  requestItemId        String?      @db.Uuid
+  specs                Json?
+  pricingRuleVersionId String?      @db.Uuid
+
+  @@index([quoteVersionId])
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model QuoteApproval {
+  id             String         @id @default(uuid()) @db.Uuid
+  quoteVersionId String         @db.Uuid
+  quoteVersion   QuoteVersion   @relation(fields: [quoteVersionId], references: [id], onDelete: Cascade)
+  reasons        String[]
+  status         ApprovalStatus @default(PENDING)
+  requestedById  String?        @db.Uuid
+  decidedById    String?        @db.Uuid
+  decidedAt      DateTime?
+  note           String?
+  createdAt      DateTime       @default(now())
+
+  @@index([status])
+}
+
+// ---------------------------------------------------------------- support centre
+
+enum SupportTopic {
+  JOB
+  ORDER
+  BILLING
+  DELIVERY
+  QUALITY
+  ACCOUNT
+  OTHER
+}
+
+enum SupportStatus {
+  /// Waiting for CADLETE.
+  OPEN
+  /// CADLETE replied; waiting for the customer.
+  WAITING_CUSTOMER
+  CLOSED
+}
+
+/// A conversation with CADLETE that is not a question about a quotation in
+/// progress (those stay on the job). It may still point at a job or an order.
+model SupportThread {
+  id             String           @id @default(uuid()) @db.Uuid
+  reference      String           @unique
+  companyId      String           @db.Uuid
+  createdById    String           @db.Uuid
+  topic          SupportTopic
+  subject        String
+  status         SupportStatus    @default(OPEN)
+  quoteRequestId String?          @db.Uuid
+  orderId        String?          @db.Uuid
+  assignedToId   String?          @db.Uuid
+  lastMessageAt  DateTime         @default(now())
+  closedAt       DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  messages       SupportMessage[]
+
+  @@index([companyId, lastMessageAt])
+  @@index([status, lastMessageAt])
+}
+
+model SupportMessage {
+  id         String        @id @default(uuid()) @db.Uuid
+  threadId   String        @db.Uuid
+  thread     SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  fromStaff  Boolean       @default(false)
+  /// Staff notes for colleagues. Never returned to customers.
+  isInternal Boolean       @default(false)
+  authorId   String        @db.Uuid
+  body       String
+  fileIds    String[]      @default([])
+  createdAt  DateTime      @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+// ---------------------------------------------------------------- repeat parts
+
+enum RepeatPartStatus {
+  ACTIVE
+  RETIRED
+}
+
+/// A part CADLETE has already made for a customer, with a price agreed for
+/// repeat orders. The customer orders it again at that price without waiting
+/// for a new quotation, until the agreement's validity date.
+model RepeatPart {
+  id            String           @id @default(uuid()) @db.Uuid
+  companyId     String           @db.Uuid
+  serviceId     String           @db.Uuid
+  service       Service          @relation(fields: [serviceId], references: [id])
+  name          String
+  /// The customer's own part number, if they use one.
+  partNumber    String?
+  fileId        String?          @db.Uuid
+  /// What is made: { configuration, options, note } as approved on the job it came from.
+  specification Json
+  /// The job line this part was approved from.
+  sourceItemId  String?          @db.Uuid
+  currency      String
+  /// [{ minQty, unitPrice }] in ascending order of minQty. The first minQty is the smallest order.
+  priceBreaks   Json
+  leadTimeDays  Int?
+  validUntil    DateTime
+  /// Conditions the customer should know, shown with the price.
+  notes         String?
+  status        RepeatPartStatus @default(ACTIVE)
+  createdById   String           @db.Uuid
+  updatedById   String?          @db.Uuid
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([companyId, status])
+}
+
+// ---------------------------------------------------------------- audit
+
+enum ActorType {
+  USER
+  GUEST
+  SYSTEM
+}
+
+/// Append-only. In production the app role is granted INSERT/SELECT only on this
+/// table (see docs/security-threat-model.md), so history cannot be rewritten.
+model AuditLog {
+  id         String    @id @default(uuid()) @db.Uuid
+  actorType  ActorType
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  data       Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------- orders + payments (migration 2)
+
+enum OrderStatus {
+  CONFIRMED
+  ENGINEERING_REVIEW
+  PROCUREMENT
+  PRODUCTION_SCHEDULED
+  /// The first sample is with the customer for sign-off before the run.
+  SAMPLE_APPROVAL
+  IN_PRODUCTION
+  QUALITY_INSPECTION
+  READY_TO_DISPATCH
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  REFUNDED
+}
+
+/// How the customer said they will pay when they confirmed the order.
+enum PaymentRoute {
+  ONLINE
+  BANK_TRANSFER
+  PURCHASE_ORDER
+}
+
+model Order {
+  id               String          @id @default(uuid()) @db.Uuid
+  reference        String          @unique
+  /// One order per quote: a second accept can never create a duplicate order.
+  quoteId          String          @unique @db.Uuid
+  quoteVersionId   String          @db.Uuid
+  quoteRequestId   String?         @db.Uuid
+  quoteRequest     QuoteRequest?   @relation(fields: [quoteRequestId], references: [id])
+  companyId        String          @db.Uuid
+  placedById       String          @db.Uuid
+  status           OrderStatus     @default(CONFIRMED)
+  paymentStatus    PaymentStatus   @default(UNPAID)
+  currency         String
+  grandTotal       Decimal         @db.Decimal(14, 2)
+  /// Amount the customer must pay before production starts (advance terms).
+  amountDueNow     Decimal         @db.Decimal(14, 2)
+  /// Agreed days after the invoice to pay the balance, copied from the company when the order was placed.
+  paymentDays      Int?
+  /// Production route (src/suppliers). Null supplier: made in the CADLETE factory. Internal only.
+  supplierId       String?         @db.Uuid
+  supplier         Supplier?       @relation(fields: [supplierId], references: [id])
+  supplierPo       String?
+  supplierDueAt    DateTime?
+  supplierCost     Decimal?        @db.Decimal(14, 2)
+  supplierCurrency String?
+  routingNote      String?
+  amountPaid       Decimal         @default(0) @db.Decimal(14, 2)
+  poNumber         String?
+  paymentRoute     PaymentRoute?
+  /// Delivery address as it stood when it was last confirmed (a copy, not a link).
+  shippingAddress  Json?
+  /// Who the invoice is made out to, copied at confirmation.
+  billing          Json?
+  deliveryNote     String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  items            OrderItem[]
+  events           OrderEvent[]
+  payments         Payment[]
+  documents        OrderDocument[]
+  shipments        Shipment[]
+  samples          OrderSample[]
+
+  @@index([companyId, createdAt])
+  @@index([quoteRequestId])
+  @@index([status])
+  @@index([supplierId])
+}
+
+model OrderItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  orderId     String  @db.Uuid
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sortOrder   Int     @default(0)
+  kind        String
+  title       String
+  description String?
+  quantity    Decimal @db.Decimal(14, 3)
+  unitPrice   Decimal @db.Decimal(14, 4)
+  total       Decimal @db.Decimal(14, 2)
+  fileId      String? @db.Uuid
+  specs       Json?
+}
+
+/// Order timeline. Customers see only non-internal events.
+model OrderEvent {
+  id          String          @id @default(uuid()) @db.Uuid
+  orderId     String          @db.Uuid
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status      OrderStatus?
+  title       String
+  note        String?
+  isInternal  Boolean         @default(false)
+  actorUserId String?         @db.Uuid
+  /// A link to a video of this stage, when it is hosted elsewhere.
+  videoUrl    String?
+  createdAt   DateTime        @default(now())
+  documents   OrderDocument[]
+
+  @@index([orderId, createdAt])
+}
+
+enum DocumentKind {
+  PURCHASE_ORDER
+  PROFORMA_INVOICE
+  INVOICE
+  PACKING_LIST
+  INSPECTION_REPORT
+  /// First article inspection: every dimension of the first part, measured and recorded.
+  FIRST_ARTICLE_INSPECTION
+  /// Coordinate measuring machine report.
+  CMM_REPORT
+  /// Key dimensions measured with hand tools.
+  DIMENSION_REPORT
+  MATERIAL_CERTIFICATE
+  CONFORMANCE_CERTIFICATE
+  SAMPLE_MEDIA
+  /// A photo or video posted with a production stage update.
+  PRODUCTION_MEDIA
+  SHIPPING_DOCUMENT
+  OTHER
+}
+
+/// A file that belongs to an order: the customer's purchase order, an
+/// invoice, an inspection report, photos or video of a sample.
+model OrderDocument {
+  id                String       @id @default(uuid()) @db.Uuid
+  orderId           String       @db.Uuid
+  order             Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind              DocumentKind
+  title             String
+  fileId            String       @db.Uuid
+  /// Set when the document shows a sample (see OrderSample).
+  sampleId          String?      @db.Uuid
+  sample            OrderSample? @relation(fields: [sampleId], references: [id], onDelete: SetNull)
+  /// Set when the document belongs to a stage update (see OrderEvent).
+  eventId           String?      @db.Uuid
+  event             OrderEvent?  @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  fromCustomer      Boolean      @default(false)
+  /// Staff can keep a document internal. Customer uploads are always visible.
+  visibleToCustomer Boolean      @default(true)
+  uploadedById      String       @db.Uuid
+  createdAt         DateTime     @default(now())
+
+  @@index([orderId])
+}
+
+model Shipment {
+  id             String    @id @default(uuid()) @db.Uuid
+  orderId        String    @db.Uuid
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  carrier        String
+  trackingNumber String?
+  trackingUrl    String?
+  shippedAt      DateTime
+  deliveredAt    DateTime?
+  note           String?
+  createdById    String    @db.Uuid
+  createdAt      DateTime  @default(now())
+
+  @@index([orderId])
+}
+
+enum SampleStatus {
+  WAITING
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+/// First-sample sign-off: before the production run the customer sees the
+/// sample (video, photos) and approves it or asks for changes. Each new
+/// sample after changes is another round.
+model OrderSample {
+  id           String          @id @default(uuid()) @db.Uuid
+  orderId      String          @db.Uuid
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  round        Int
+  note         String
+  videoUrl     String?
+  status       SampleStatus    @default(WAITING)
+  customerNote String?
+  decidedAt    DateTime?
+  decidedById  String?         @db.Uuid
+  createdById  String          @db.Uuid
+  createdAt    DateTime        @default(now())
+  documents    OrderDocument[]
+
+  @@unique([orderId, round])
+}
+
+enum PaymentRecordStatus {
+  CREATED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id                String              @id @default(uuid()) @db.Uuid
+  orderId           String              @db.Uuid
+  order             Order               @relation(fields: [orderId], references: [id])
+  provider          String
+  providerOrderId   String?             @unique
+  providerPaymentId String?             @unique
+  amount            Decimal             @db.Decimal(14, 2)
+  currency          String
+  status            PaymentRecordStatus @default(CREATED)
+  method            String?
+  reference         String?
+  recordedById      String?             @db.Uuid
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  capturedAt        DateTime?
+
+  @@index([orderId])
+}
+
+/// Every provider webhook is stored once (unique provider + event id), which
+/// makes processing idempotent: a retried delivery is acknowledged and ignored.
+model WebhookEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  provider    String
+  eventId     String
+  type        String
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  outcome     String?
+
+  @@unique([provider, eventId])
+}
+
+// ---------------------------------------------------------------- tooling (mold passport)
+
+enum ToolKind {
+  INJECTION_MOLD
+  DIE_CASTING_DIE
+  OTHER
+}
+
+enum ToolStatus {
+  /// Being designed or made in the toolroom.
+  IN_MANUFACTURE
+  /// First trial shots (T1) and sample approval.
+  TRIAL
+  /// Approved and used for production.
+  ACTIVE
+  /// Being serviced or repaired.
+  MAINTENANCE
+  /// Approved, not running at the moment.
+  STORED
+  /// The owner asked for the tool to be moved.
+  TRANSFER_REQUESTED
+  /// Handed over to the owner or a location they chose.
+  TRANSFERRED
+  RETIRED
+}
+
+/// A mold or die built for a customer. The customer owns it from the day it
+/// is created; this record is their mold passport.
+model Tool {
+  id                String      @id @default(uuid()) @db.Uuid
+  reference         String      @unique
+  companyId         String      @db.Uuid
+  company           Company     @relation(fields: [companyId], references: [id])
+  /// The order that paid for the tool, when there is one.
+  orderId           String?     @db.Uuid
+  quoteRequestId    String?     @db.Uuid
+  kind              ToolKind
+  name              String
+  /// The parts this tool makes.
+  partNames         String[]    @default([])
+  /// Steel or block material, e.g. P20, H13, NAK80, aluminium 7075.
+  material          String?
+  cavities          Int?
+  /// Outside size, as written by the toolroom (e.g. 450 x 400 x 380 mm).
+  size              String?
+  weightKg          Decimal?    @db.Decimal(10, 2)
+  pressTonnage      Int?
+  /// Cold runner, hot runner (drops), sub gate, and so on.
+  runner            String?
+  /// Expected life in shots, when the toolroom states one.
+  expectedLifeShots Int?
+  shotCount         Int         @default(0)
+  status            ToolStatus  @default(IN_MANUFACTURE)
+  storageLocation   String?
+  /// Condition in the owner's words (good, needs polishing, ...).
+  condition         String?
+  ownedSince        DateTime    @default(now())
+  /// Never shown to the customer.
+  internalNotes     String?
+  createdById       String      @db.Uuid
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  events            ToolEvent[]
+  photos            ToolPhoto[]
+
+  @@index([companyId])
+  @@index([orderId])
+}
+
+enum ToolEventKind {
+  CREATED
+  TRIAL
+  SAMPLES_APPROVED
+  PRODUCTION_RUN
+  MAINTENANCE
+  REPAIR
+  MOVED
+  NOTE
+  TRANSFER_REQUESTED
+  TRANSFERRED
+  RETIRED
+}
+
+model ToolEvent {
+  id          String        @id @default(uuid()) @db.Uuid
+  toolId      String        @db.Uuid
+  tool        Tool          @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  kind        ToolEventKind
+  title       String
+  note        String?
+  /// Shots made in a production run.
+  shots       Int?
+  isInternal  Boolean       @default(false)
+  actorUserId String?       @db.Uuid
+  createdAt   DateTime      @default(now())
+
+  @@index([toolId, createdAt])
+}
+
+model ToolPhoto {
+  toolId    String   @db.Uuid
+  tool      Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  fileId    String   @db.Uuid
+  caption   String?
+  createdAt DateTime @default(now())
+
+  @@id([toolId, fileId])
+}
+
+// ---------------------------------------------------------------- rate card
+
+enum RateCardStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// CADLETE's own rates (docs/rates/CADLETE_Rate_Sheet.xlsx), imported by an
+/// administrator. The cost estimators read the published card; the instant
+/// quote rules for 3D printing, laser cutting and PCB fabrication are
+/// generated from it as draft pricing versions.
+model RateCard {
+  id            String         @id @default(uuid()) @db.Uuid
+  version       Int            @unique
+  status        RateCardStatus @default(DRAFT)
+  currency      String         @default("INR")
+  /// code -> { value, offered, unit, item, sheet, note }
+  rates         Json
+  /// Rows that were not filled in (XX) or could not be read.
+  problems      Json           @default("[]")
+  sourceName    String
+  importedById  String         @db.Uuid
+  publishedById String?        @db.Uuid
+  publishedAt   DateTime?
+  createdAt     DateTime       @default(now())
+}
+
+/// An engineer's cost estimate for one part of a request, worked out from the
+/// published rate card by the estimators in src/costing. Internal to CADLETE:
+/// the customer only ever sees the quotation an engineer builds from it.
+model CostEstimate {
+  id              String       @id @default(uuid()) @db.Uuid
+  quoteRequestId  String       @db.Uuid
+  quoteRequest    QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  /// The part it prices, when the request has parts.
+  itemId          String?      @db.Uuid
+  /// Estimator key (cnc, sheet-metal, injection-molding, ...).
+  process         String
+  label           String
+  quantity        Int
+  express         Boolean      @default(false)
+  /// What the engineer entered, and the geometry used.
+  inputs          Json
+  geometry        Json
+  /// The priced estimate: cost lines, totals, assumptions, warnings.
+  result          Json
+  rateCardVersion Int
+  createdById     String       @db.Uuid
+  createdAt       DateTime     @default(now())
+
+  @@index([quoteRequestId, createdAt])
+}
+
+/// A partner workshop CADLETE routes production to (src/suppliers). Internal
+/// only: customers deal with CADLETE alone and never see who made a part.
+model Supplier {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  city        String?
+  country     String    @default("IN")
+  /// Service slugs the partner makes.
+  services    String[]
+  contactName String?
+  email       String?
+  phone       String?
+  ndaSigned   Boolean   @default(false)
+  ndaUntil    DateTime?
+  /// CADLETE's own rating, 1 to 5.
+  rating      Int?
+  notes       String?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  orders      Order[]
+}
+
+/// An AI-drafted DFM review of a job (src/ai). Keeps exactly what was sent
+/// (measurements and answers, never files or contact details) and what came
+/// back. Internal: the engineer adds chosen findings to the review as drafts.
+model AiReview {
+  id             String       @id @default(uuid()) @db.Uuid
+  quoteRequestId String       @db.Uuid
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  model          String
+  input          Json
+  output         Json
+  usage          Json
+  /// Indexes of the findings already added to the engineer review.
+  applied        Json         @default("[]")
+  createdById    String       @db.Uuid
+  createdAt      DateTime     @default(now())
+
+  @@index([quoteRequestId, createdAt])
+}

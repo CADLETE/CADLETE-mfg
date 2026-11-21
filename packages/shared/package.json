@@ -1,0 +1,22 @@
+{
+  "name": "@cadlete/shared",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Types, validation rules and the browser API client shared by the CADLETE API and its three apps.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./api": "./src/api-client.ts",
+    "./schemas": "./src/schemas/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

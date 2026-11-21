@@ -1,0 +1,8 @@
+---
+import Auth from '../../layouts/Auth.astro';
+import { JoinForm } from '../../features/team/Team';
+---
+
+<Auth title="Join your team">
+  <JoinForm client:only="react" />
+</Auth>

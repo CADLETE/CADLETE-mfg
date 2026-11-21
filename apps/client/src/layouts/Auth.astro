@@ -1,0 +1,34 @@
+---
+/**
+ * Sign-in pages: the CADLETE brand panel on the left, the form on the right.
+ * On a phone the panel folds away and the light logo sits above the form.
+ */
+import Base from './Base.astro';
+import { AuthBrandPanel, BrandLogo } from '@cadlete/ui/brand';
+
+interface Props {
+  title: string;
+  /** Wider column for longer forms (sign-up). */
+  wide?: boolean;
+}
+const { title, wide = false } = Astro.props;
+---
+
+<Base title={title}>
+  <div class="grid min-h-screen bg-brand-white lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+    <AuthBrandPanel audience="client" />
+    <main class="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-14 xl:px-20">
+      <a href="/" class="self-start lg:hidden" aria-label="CADLETE Designs">
+        <BrandLogo tone="light" size="sm" />
+      </a>
+      <div class="flex flex-1 items-center py-10">
+        <div class:list={['mx-auto w-full', wide ? 'max-w-[640px]' : 'max-w-[440px]']}>
+          <slot />
+        </div>
+      </div>
+      <p class:list={['mx-auto w-full font-inter text-[12px] text-brand-hint', wide ? 'max-w-[640px]' : 'max-w-[440px]']}>
+        © CADLETE Designs · Product design and manufacturing
+      </p>
+    </main>
+  </div>
+</Base>
