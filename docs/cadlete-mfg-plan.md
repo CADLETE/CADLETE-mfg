@@ -43,26 +43,36 @@ Portal (signed in, unchanged addresses): `/dashboard/`, `/jobs/`, `/projects/`, 
 `/team/`, `/support/`, `/settings/`, `/quotes/new/`, `/request/`, `/order/`, `/confirm/`, `/mold/`. New in the portal
 sidebar: Free tools (CAD viewer, Gerber viewer).
 
-## 3. Build checklist
+## 3. Build checklist (status 21 November 2026)
 
-- [x] Bring the code over, own database cluster (port 5434), git on `develop`
-- [x] Baseline gates: boundaries, lint, typecheck pass
-- [ ] Baseline tests
-- [ ] Brand: CADLETE MFG lockup, service icon set
-- [ ] Public layout: header with services menu, footer with both sites, mobile menu
-- [ ] Home page with service-tab quote bar
-- [ ] Guest quote page `/quote/` (wizard works without an account; sign-up hands the draft over)
-- [ ] PCB spec estimate endpoint + tests
-- [ ] Service pages (11) from one content file
-- [ ] Free CAD viewer and Gerber viewer (public and in the portal)
-- [ ] Supporting pages: services, how it works, quality, design services, about, contact, FAQ, legal drafts, 404
-- [ ] Portal: dashboard move, brand, tools link
-- [ ] Staff and admin consoles: brand
-- [ ] SEO: titles, descriptions, sitemap, robots
-- [ ] Verify: all gates, production build, screenshots desktop and 390 px
-- [ ] Docs: README, this plan, owner hand-back notes, marketing-site link snippet
+- [x] Bring the code over, own database cluster (port 5434), git on `develop` (local only, nothing pushed)
+- [x] Baseline gates: boundaries, lint, typecheck; baseline tests 216 of 216 passed
+- [x] Brand: CADLETE MANUFACTURING lockup (SVG wordmark), original service icon set
+- [x] Public layout: header with services menu and free tools, phone drawer, footer linking CADLETE Designs, SEO meta and structured data
+- [x] Home page with the service-tab quote bar (live PCB estimate, upload hand-off into a guest draft)
+- [x] Guest quote page `/quote/`: the wizard works without an account; "Create account to send" returns to the same draft
+- [x] PCB spec estimate endpoint (`POST /api/v1/services/:slug/estimate`) with 10 tests
+- [x] Service pages (11) from one content file, quote bar preselected
+- [x] Free CAD viewer (STEP/IGES with OpenCASCADE WebAssembly, STL/OBJ/3MF) and Gerber viewer, in the browser, public and in the portal
+- [x] Supporting pages: services, how it works, quality, design help, about, contact, FAQ, draft terms and privacy, 404
+- [x] Portal: home moved to `/dashboard/`, brand, viewer links; US spelling in visible copy
+- [x] Staff and admin consoles: brand and titles
+- [x] SEO: titles, descriptions, canonical, Open Graph, FAQ and service structured data, sitemap, robots
+- [x] Verify: lint, format, typecheck, 226 of 226 API tests, production build of the customer site (49 pages), browser checks at 1440,
+      390 and 360 px, and the full journey (homepage upload, guest draft, create account, same draft, request sent, staff queue)
+- [x] Docs: README, this plan, linking guide for the two websites, competitor research
 
 ## 4. Still for the owner
 
-The open items from the handoff remain: domain purchase, hosting, real rates per service, tax, bank details, Razorpay
-keys, duty table, AI switch-on, and legal review of the draft terms and privacy pages.
+1. **Review the decisions in section 1**, above all quote-before-sign-in and the logo.
+2. **Domain and hosting**: buy cadletemfg.com (or the chosen name) on an account separate from cadletedesigns.com; choose hosting for
+   the API, database, file storage and the three static sites.
+3. **Real prices**: the site runs on clearly labelled demonstration rates. Import and publish the filled rate sheet in the admin console
+   (Rates), calibrated against past jobs. Resolve the margin-versus-discount and minimum-quantity points in the handoff (section 13.2).
+4. **Money**: tax rules, bank details per currency, Razorpay live keys, the duty table.
+5. **Legal**: review and approve the draft terms and privacy pages (they say "Draft" on the page until then).
+6. **Links from cadletedesigns.com**: add the links in [linking-the-two-websites.md](linking-the-two-websites.md) to the website
+   repository.
+7. **Photos**: the service pages use real project photos from cadletedesigns.com; vacuum casting has none yet and shows an icon.
+8. The remaining "not built" items of the handoff (section 20): platform invoices, carrier tracking, customer two-step sign-in, German
+   UI, malware scanning, Python geometry worker, instant pricing for more services.
